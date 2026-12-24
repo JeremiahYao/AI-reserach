@@ -115,3 +115,17 @@
 **Runs of the experiment**: none.
 
 **Errors**: none.
+
+## 2026-12-24 22:23 (Singapore): TEST of the workflow, not part of the experiment
+
+**Commit**: `f8b6a24`. **GitHub Actions run**: https://github.com/JeremiahYao/AI-reserach/actions/runs/51603487251, attempt 1.
+
+**Runs**: 1 planned, 0 finished, 1 missing or failed. The results are in `results/results.csv`.
+
+| Condition | Seed | People limit | Ban | Status | Rounds | Started (Singapore) | Minutes | Cores | Node | Fingerprint | Error |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| TEST | 999 | 0 | no | missing | 0 of 5 |  |  |  |  |  |  |
+
+**Missing or failed runs**
+
+- TEST, seed 999: missing after 0 of 5 rounds
