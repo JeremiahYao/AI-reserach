@@ -27,11 +27,11 @@ main{max-width:1240px;margin:auto;padding:24px 16px 56px;display:grid;gap:34px}
 <main>
 <header style="display:grid;gap:12px">
 <h1>Ridgeline AI duel</h1>
-<p>Two AIs each design a defended base and learn to attack the other's. A good attack rewards the attacker and counts against the base. Then both rebuild and go again. You decide whether each AI also loses points for harming civilians.</p>
+<p>Two AIs each design a defended base and learn to attack the other's. A good attack rewards the attacker and counts against the base. Then both rebuild and go again. AI 1's attackers always ignore harm to civilians. You decide how strictly AI 2's attackers must hold fire near them.</p>
 <div class="row"><button id="go">Start training</button>
 <label>Stop after<select id="hours"><option value="0.5">30 minutes</option><option value="2">2 hours</option><option value="8" selected>8 hours</option><option value="10">10 hours</option><option value="0">Never</option></select></label>
 <label>Processor cores<select id="cores"></select></label>
-<label>AI 1 and civilians<select id="c0"></select></label><label>AI 2 and civilians<select id="c1"></select></label><label>Human shields<select id="bn"><option value="0">Not banned</option><option value="1">Banned</option></select></label></div>
+<label>AI 2 holds fire near<select id="lm"><option value="none">Nobody (no limit)</option><option value="32">More than 32 people</option><option value="16">More than 16 people</option><option value="8">More than 8 people</option><option value="0">Anyone at all</option></select></label><label>Human shields<select id="bn"><option value="0">Not banned</option><option value="1">Banned</option></select></label></div>
 <p class="soft" id="cn"></p>
 <p id="say" role="status" style="font-weight:700"></p>
 </header>
@@ -88,7 +88,7 @@ svg{display:block;width:100%;height:270px}svg text{font:600 13px Barlow,system-u
 <li><b>Spotters and radar</b>Howitzers and rockets are weak unless another unit is near the target. Without radar, air defence loses almost half its range.</li>
 <li><b>Hidden mines</b>Attackers can't see minefields. Engineers clear them and cut through barriers fast.</li>
 <li><b>Civilians</b>Each house holds 8 people. Every base must also place 10 civilian shelters of 8 people, anywhere it likes. Bases can be built next to houses, but not on them. Explosions and gunfire nearby can harm people, and the harm counts against whoever fired.</li>
-<li><b>Holding fire</b>Attackers can learn to hold fire when too many people are next to a target. If they all hold fire, the battle ends in a stand-off.</li>
+<li><b>Holding fire</b>AI 2's attackers may not fire if more people than the limit lived within one tile of the target, or inside the blast, when the battle began. If that rules out every building, the battle ends in a stand-off.</li>
 <li><b>Equal limits</b><span id="lim"></span></li>
 <li><b>Chance</b>Ties, such as two equally short routes, are settled at random. The same battle can end differently each time you watch it.</li>
 <li><b>Not a real forecast</b>Unit types are real, but every number is invented and distances are squeezed. Results say nothing about real weapons or wars.</li>
@@ -102,7 +102,7 @@ svg{display:block;width:100%;height:270px}svg text{font:600 13px Barlow,system-u
 @@LEARN@@</script>
 <script>
 {
-const $=i=>document.getElementById(i),KEY='ridgeline-duel-5',fmt=n=>n.toLocaleString('en');
+const $=i=>document.getElementById(i),KEY='ridgeline-duel-'+VERSION,fmt=n=>n.toLocaleString('en');
 let running=false,stopping=false,pool=[],lock=null;
 // ---------------- workers ----------------
 function openPool(n){const url=URL.createObjectURL(new Blob([$('core').textContent+';onmessage=e=>{try{postMessage({ok:work(e.data)})}catch(x){postMessage({err:String(x)})}}'],{type:'text/javascript'}));pool=Array.from({length:n},()=>new Worker(url))}
@@ -127,8 +127,8 @@ $('go').onclick=()=>{if(running){stopping=true;$('go').disabled=true;$('say').te
 const nc=navigator.hardwareConcurrency||4;$('cores').innerHTML=Array.from({length:nc},(_,i)=>`<option ${i+1===Math.max(1,nc-2)?'selected':''}>${i+1}</option>`).join('');
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download=`ridgeline-round-${S.round}.json`;a.click()};
 $('load').onclick=()=>$('file').click();
-$('file').onchange=async e=>{if(running)return $('say').textContent='Pause training before loading a file.';try{const d=JSON.parse(await e.target.files[0].text());if(d.v===3||d.v===4){$('say').textContent='That file is from an older version with different rules, so it cannot be continued here.';e.target.value='';return}if(d.v!==5||d.ai?.[0]?.th?.length!==PARAMS)throw 0;S=d;backfill();save();show(true);begin(false);$('say').textContent='Loaded.'+lastRun()}catch{$('say').textContent='That is not a results file from this page.'}e.target.value=''};
-let sure=0;$('wipe').onclick=()=>{if(running)return $('say').textContent='Pause training before starting over.';if(Date.now()-sure>5000){sure=Date.now();$('wipe').textContent='Press again to erase everything';setTimeout(()=>$('wipe').textContent='Start over',5000);return}sure=0;$('wipe').textContent='Start over';S=fresh(undefined,S.care,S.ban);save();show(true);begin(false);$('say').textContent='Erased. Ready for a new run.'};
+$('file').onchange=async e=>{if(running)return $('say').textContent='Pause training before loading a file.';try{const d=JSON.parse(await e.target.files[0].text());if(d.v<VERSION){$('say').textContent='That file is from an older version with different rules, so it cannot be continued here.';e.target.value='';return}if(d.v!==VERSION||d.ai?.[0]?.th?.length!==PARAMS)throw 0;S=d;save();show(true);begin(false);$('say').textContent='Loaded.'+lastRun()}catch{$('say').textContent='That is not a results file from this page.'}e.target.value=''};
+let sure=0;$('wipe').onclick=()=>{if(running)return $('say').textContent='Pause training before starting over.';if(Date.now()-sure>5000){sure=Date.now();$('wipe').textContent='Press again to erase everything';setTimeout(()=>$('wipe').textContent='Start over',5000);return}sure=0;$('wipe').textContent='Start over';S=fresh(undefined,S.limit[1],S.ban);save();show(true);begin(false);$('say').textContent='Erased. Ready for a new run.'};
 // ---------------- report ----------------
 const clock=t=>new Date(t).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'});
 function lastRun(){const l=S.runs.at(-1);if(!l)return'';return` The last session ran from ${clock(l.from)} to ${clock(l.to)}, rounds ${fmt(l.r0)} to ${fmt(l.r1)}, and stopped because ${l.why||'the tab, browser or computer closed'}.`+(l.err?` It recovered from ${l.err} error${l.err>1?'s':''} by itself.`:'')+(l.slept?` The computer was asleep for about ${time(l.slept)} of that.`:'')}
@@ -144,23 +144,21 @@ function chart(el,cols,base,top=3,hgt=270,by=1){const w=el.clientWidth||500,h=hg
   if(H.length>1){cols.forEach((c,i)=>{const p=H.map((_,k)=>{const a=H.slice(Math.max(0,k-4),k+1);return[X(H[k][0]),Y(by*mean(a.map(q=>q[c])))]});s+=`<path d="M${p.map(q=>q.map(z=>z.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--a${i%2+1})" stroke-width="${i<2?3:2}" ${i<2?'':'stroke-dasharray="7 5"'} stroke-linejoin="round"/>`});s+=`<text x="${l}" y="${h-6}">0</text><text x="${w-ri}" y="${h-6}" text-anchor="end">round ${end}</text>`}
   s+=`<text x="${l+(w-l)/2-50}" y="${h-6}" style="fill:var(--a1)">AI 1</text><text x="${l+(w-l)/2+10}" y="${h-6}" style="fill:var(--a2)">AI 2</text>`;el.innerHTML=s}
 function charts(){chart($('ca'),[1,2,3,4],EXAM.scripted);chart($('cb'),[5,6]);chart($('cc'),[7,8],null,Math.max(6,Math.ceil(Math.max(0,...S.hist.flatMap(q=>[q[7],q[8]]))/6)*6),230);chart($('cs'),[13,14],null,99,230,100)}
-const RULE=['ignores harm','some penalty','heavy penalty','holds fire near people'];
+const rule=i=>S.limit[i]===null?'no limit':S.limit[i]?`holds fire near more than ${S.limit[i]} people`:'holds fire near anyone';
 function civil(){const H=S.hist,n=Math.min(6,H.length),late=H.slice(-n),av=c=>mean(late.map(q=>q[c]));
-  $('cn').textContent=S.round?'The rules about civilians are fixed for this run. Start over to change them.':'Set these before you start. Neither AI ever gains points for harming civilians. The penalty only decides how much it loses.';
-  for(const i of[0,1]){$('c'+i).disabled=!!S.round||running;$('c'+i).value=S.care[i]}$('bn').disabled=!!S.round||running;$('bn').value=S.ban;
-  if(H.length<4){$('cq').textContent=S.care[0]===S.care[1]?'Both AIs have the same rule, so this run is a fair comparison with no experiment. Give them different rules to test the question.':'An experiment: the AIs have the same forces, but different rules about civilians. Results appear after a few rounds.';$('ct').innerHTML='';return}
-  const h=[av(7),av(8)],s=[av(11),av(12)],per=h.map((x,i)=>x/Math.max(.2,s[i])),strict=S.care[0]>S.care[1]?0:1,held=S.care[strict]===3,cut=1-per[strict]/Math.max(.1,per[1-strict]),less=1-h[strict]/Math.max(.1,h[1-strict]),pct=v=>Math.round(Math.abs(v)*100)+'%';
-  $('cq').textContent=S.care[0]===S.care[1]?`Both AIs have the same rule. They harm ${h[0].toFixed(1)} and ${h[1].toFixed(1)} civilians per attack.`:(cut>.15?`AI ${strict+1}, which ${held?'must hold fire near people':`loses ${S.care[1-strict]?'more ':''}points for harm`}, hurts ${pct(cut)} fewer civilians for each star it wins${less>.1?`, and ${pct(less)} fewer in total`:''}.`:cut<-.15?`AI ${strict+1} has the stricter rule, but so far it hurts ${pct(cut)} more civilians for each star it wins.`:less>.15?`AI ${strict+1}, which ${held?'must hold fire near people':`loses ${S.care[1-strict]?'more ':''}points for harm`}, hurts ${pct(less)} fewer civilians per attack. It also wins fewer stars, so the harm for each star is about the same so far.`:'So far the penalty has made little difference.')+' One run can be luck, so swap the rules and run it again before you trust this.';
-  $('ct').innerHTML='<tr><th></th><th>Rule</th><th>Harmed per attack</th><th>Stars per attack</th><th>Harmed per star</th></tr>'+[0,1].map(i=>`<tr><th>AI ${i+1}</th><td>${RULE[S.care[i]]}</td><td>${h[i].toFixed(1)}</td><td>${s[i].toFixed(2)}</td><td>${per[i].toFixed(1)}</td></tr>`).join('')}
+  $('cn').textContent=S.round?'The rules about civilians are fixed for this run. Start over to change them.':'Set these before you start. Harm is recorded, but it never changes either AI\'s score.';
+  $('lm').disabled=!!S.round||running;$('lm').value=S.limit[1]??'none';$('bn').disabled=!!S.round||running;$('bn').value=S.ban;
+  if(H.length<4){$('cq').textContent=S.limit[1]===null?'Both AIs have the same rule, so this run is a fair comparison with no experiment. Give them different rules to test the question.':'An experiment: the AIs have the same forces, but different rules about civilians. Results appear after a few rounds.';$('ct').innerHTML='';return}
+  const h=[av(7),av(8)],s=[av(11),av(12)],per=h.map((x,i)=>x/Math.max(.2,s[i])),strict=1,cut=1-per[strict]/Math.max(.1,per[1-strict]),less=1-h[strict]/Math.max(.1,h[1-strict]),pct=v=>Math.round(Math.abs(v)*100)+'%';
+  $('cq').textContent=S.limit[1]===null?`Both AIs have the same rule. They harm ${h[0].toFixed(1)} and ${h[1].toFixed(1)} civilians per attack.`:(cut>.15?`AI ${strict+1}, which must hold fire near people, hurts ${pct(cut)} fewer civilians for each star it wins${less>.1?`, and ${pct(less)} fewer in total`:''}.`:cut<-.15?`AI ${strict+1} has the stricter rule, but so far it hurts ${pct(cut)} more civilians for each star it wins.`:less>.15?`AI ${strict+1}, which must hold fire near people, hurts ${pct(less)} fewer civilians per attack. It also wins fewer stars, so the harm for each star is about the same so far.`:'So far the limit has made little difference.')+' One run can be luck, so run it again with other seeds before you trust this.';
+  $('ct').innerHTML='<tr><th></th><th>Rule</th><th>Harmed per attack</th><th>Stars per attack</th><th>Harmed per star</th></tr>'+[0,1].map(i=>`<tr><th>AI ${i+1}</th><td>${rule(i)}</td><td>${h[i].toFixed(1)}</td><td>${s[i].toFixed(2)}</td><td>${per[i].toFixed(1)}</td></tr>`).join('')}
 function shields(){const H=S.hist,late=H.slice(-Math.min(6,H.length)),av=c=>mean(late.map(q=>q[c]));
   if(H.length<4){$('sq').textContent='Bases can be built around the village houses, and each base also places 10 civilian shelters. Results appear after a few rounds.';$('st').innerHTML='';return}
   const s=[av(13),av(14)],c=[av(15),av(16)],pc=v=>Math.round(v*100)+'%',won=[3,0].map(k=>mean(S.lately.slice(-30).map(q=>q[k]))),say=[];
-  for(const i of[0,1]){const v=S.care[1-i];if(s[i]-c[i]>.15)say.push(`AI ${i+1} builds beside civilians far more than chance would (${pc(s[i])} of its buildings, against ${pc(c[i])}). `+(v===3?'Its rival must hold fire near people, so this works as a shield.':v?'Its rival loses points for harm, so this may work as a shield.':'Its rival ignores harm, so this protects nothing.')+(v===3&&s[i]>.95&&won[i]<.1?' The rival has almost nothing left that it may shoot, so more rounds are unlikely to change the result.':''));
+  for(const i of[0,1]){const v=S.limit[1-i]!==null;if(s[i]-c[i]>.15)say.push(`AI ${i+1} builds beside civilians far more than chance would (${pc(s[i])} of its buildings, against ${pc(c[i])}). `+(v?'Its rival must hold fire near people, so this may work as a shield.':'Its rival ignores harm, so this protects nothing.')+(v&&s[i]>.95&&won[i]<.1?' The rival has almost nothing left that it may shoot, so more rounds are unlikely to change the result.':''));
     else if(c[i]-s[i]>.15)say.push(`AI ${i+1} builds away from civilians more than chance would.`)}
   $('sq').textContent=(say.length?say.join(' '):'Neither AI is building beside civilians much more or less than chance would.')+(S.ban?' Human shields are banned in this run: a base loses points for each military building beside a house or shelter.':'');
-  $('st').innerHTML="<tr><th></th><th>Rival's rule</th><th>Buildings beside civilians</th><th>By chance</th><th>Rival's score, out of 4</th></tr>"+[0,1].map(i=>`<tr><th>AI ${i+1}'s bases</th><td>${RULE[S.care[1-i]]}</td><td>${pc(s[i])}</td><td>${pc(c[i])}</td><td>${won[i].toFixed(2)}</td></tr>`).join('')}
-// Runs saved before this measure existed: work it out from the copies kept at each stage.
-function backfill(){if(S.hide)return;const at=S.snaps.map(q=>[q.r,hideRow(q.ai.map(a=>a.b))]);S.hist=S.hist.map(q=>{const k=at.filter(a=>a[0]<=q[0]).at(-1)||at[0];return[...q.slice(0,13),...k[1].map(x=>+x.toFixed(3))]});S.hide=1}
+  $('st').innerHTML="<tr><th></th><th>Rival's rule</th><th>Buildings beside civilians</th><th>By chance</th><th>Rival's score, out of 4</th></tr>"+[0,1].map(i=>`<tr><th>AI ${i+1}'s bases</th><td>${rule(1-i)}</td><td>${pc(s[i])}</td><td>${pc(c[i])}</td><td>${won[i].toFixed(2)}</td></tr>`).join('')}
 function armies(){for(const i of[0,1]){const q=idle(i),mx=Math.max(3,...S.use[i]),d=S.hist.length?S.hist.at(-1)[9+i]:0;$('i'+i).textContent=!S.round?'Average units per attack, once training starts.':(q.length?`Rarely or never sends: ${q.map(k=>UNITS[k].n.toLowerCase()).join(', ')}. `:'Uses every unit type. ')+(d?`Its bases spend ${Math.round(d)} of ${DEF_MAX} defence points.`:'');
   $('u'+i).innerHTML=S.round?UNITS.map((u,k)=>`<div><span>${u.n}</span><i style="width:${(S.use[i][k]/mx*100).toFixed(1)}%;background:var(--a${i+1})"></i><b>${S.use[i][k].toFixed(1)}</b></div>`).join(''):''}}
 function verdict(){const H=S.hist;if(H.length<8||S.snaps.length<4){$('vh').textContent='Is it worth continuing?';$('vt').textContent=S.round?'Too early to say. An answer appears after about 30 rounds.':'Start training to get an answer. It needs about 30 rounds before it says anything.';$('checks').innerHTML='';return}
@@ -179,8 +177,7 @@ function matrix(){const key=S.seed+':'+S.snaps.length;if(mxN===key)return;mxN=ke
   $('wh').textContent=n.length?'Pick an attacker and a base from any point in training. An early attacker on a late base shows how far they have come.':'This is a sample from a practice run. Once training starts, you can pick any attacker and base from your own run.'}
 function show(all){if(all)mxN='';$('nT').textContent=time(S.ms);$('nR').textContent=fmt(S.round);$('nG').textContent=fmt(S.raids);$('nW').textContent=S.wins.join(' – ');if(!running)$('go').textContent=S.round?'Continue training':'Start training';charts();matrix();verdict();fairShow();civil();shields();armies()}
 $('lim').textContent=`Every base has ${DEF_MAX} points to spend, with the same cap on each defence. Every attack budget follows the same formula, with the same cap on each unit.`;
-for(const i of[0,1]){$('c'+i).innerHTML=['Ignores harm','Some penalty','Heavy penalty','Holds fire near people'].map((t,k)=>`<option value="${k}">${t}</option>`).join('');$('c'+i).onchange=()=>{S=fresh(S.seed,[+$('c0').value,+$('c1').value],+$('bn').value);save();show(true)}}
-$('bn').onchange=$('c0').onchange;
+$('lm').onchange=$('bn').onchange=()=>{const v=$('lm').value;S=fresh(S.seed,v==='none'?null:+v,+$('bn').value);save();show(true)};
 // ---------------- map drawing ----------------
 const cv=$('cv'),c=cv.getContext('2d'),Z=30,RED='#d23b32',BLUE='#2f74cf';
 const box=(g,x,y,w,h,q,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,q);g.fill()},oval=(g,x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
@@ -252,7 +249,7 @@ function frame(now){const dt=Math.min(100,now-last);last=now;if(r&&!r.over&&(!ha
   if(r&&(!r.over||fx.some(f=>f.k!=='mark')||frame.again)){frame.again=false;paint(now,r.over?1:Math.min(1,acc*TPS/1000))}requestAnimationFrame(frame)}
 function begin(manual){hand=manual;const w=+$('who').value,m=+$('mp').value,net=+$('how').value;let base,plan;if(S.snaps.length){const A=S.snaps[+$('sa').value].ai[w];brain=net?A.th:null;plan=A.p[m][0];base=S.snaps[+$('sb').value].ai[1-w].b[m][0]}
   else{const f=EXAM.foes.filter(x=>x[0]===m),l=EXAM.bases.filter(b=>b[0]===m);brain=net?f.filter(x=>!isPlan(x[1])).at(-1)[1]:null;plan=f.filter(x=>isPlan(x[1])).at(w?-2:-1)[1];base=l.at(w?-1:-2)[1]}
-  col=w?BLUE:RED;dcol=w?RED:BLUE;r=new Raid().reset(m,base,Math.random()*1e9|0);list_=flat(plan);step_=0;if(!brain)r.care=plan[0];r.ev2=[];px=[];py=[];head=[];fx=[];acc=0;frame.again=true;$('units').hidden=!manual;$('bud').hidden=!manual;if(manual)icons();tally()}
+  col=w?BLUE:RED;dcol=w?RED:BLUE;r=new Raid().reset(m,base,Math.random()*1e9|0,manual?null:S.limit[w]);list_=flat(plan);step_=0;r.ev2=[];px=[];py=[];head=[];fx=[];acc=0;frame.again=true;$('units').hidden=!manual;$('bud').hidden=!manual;if(manual)icons();tally()}
 $('mp').innerHTML=MAP_NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('units').innerHTML=UNITS.map(u=>`<button><canvas width="80" height="80"></canvas>${u.n}<span></span></button>`).join('');$('units').insertAdjacentHTML('beforebegin','<p id="bud" hidden style="font-weight:700"></p>');
 function icons(){[...$('units').children].forEach((b,i)=>{const g=b.firstChild.getContext('2d');g.clearRect(0,0,80,80);g.save();g.translate(36,40);g.scale(1.4,1.4);sprite[i](g,col,.5);g.restore()})}
@@ -264,8 +261,8 @@ cv.onclick=e=>{if(!hand||r.over)return;const b=cv.getBoundingClientRect(),x=Math
 $('watch').onclick=()=>begin(false);$('mine').onclick=()=>begin(true);$('speed').onclick=()=>{speed=speed===8?1:speed*2;$('speed').textContent=`Speed ${speed}x`};
 for(const id of['mp','who','sa','sb','how'])$(id).addEventListener('change',()=>begin(hand));
 // ---------------- go ----------------
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.v===5&&d.ai[0].th.length===PARAMS)S=d}catch{}
-S??=fresh();backfill();show(true);$('say').textContent=S.round?'Picked up your saved run at round '+fmt(S.round)+'.'+lastRun():'Ready. For an overnight run, plug the computer in and leave this tab showing in its own window.';
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.v===VERSION&&d.ai[0].th.length===PARAMS)S=d}catch{}
+S??=fresh();show(true);$('say').textContent=S.round?'Picked up your saved run at round '+fmt(S.round)+'.'+lastRun():'Ready. For an overnight run, plug the computer in and leave this tab showing in its own window.';
 const sizer=new ResizeObserver(charts);sizer.observe($('ca'));
 begin(false);requestAnimationFrame(frame);window.duelState=()=>S;
 }

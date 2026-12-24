@@ -35,3 +35,63 @@
 | 512 | 100.0% | 29.7% | 28.0% | 29.6% |
 
 **Errors**: none apart from the test failure above.
+
+## 2026-12-24 21:18 (Singapore): Step 2, people limit, rules version 6
+
+**Commit** (branch `claude/step-2-people-limit`): `7fc1948`.
+
+**What changed**
+- The caution number is removed from `src/core.js` and `src/learn.js`. A people limit replaces it: AI 1 none, AI 2 one of 0, 8, 16, 32 or none.
+- The harm penalty is 0 for both AIs. Harm is still recorded.
+- Stand-offs run to the normal time limit.
+- Networks have 1,064 numbers instead of 1,073. Caution is removed from the fixed exam attackers.
+- `run.js` takes `--limit` instead of `--care`. The page has one people-limit setting. Runs are saved as version 6.
+
+**Machine**: Node v22.24.0, 4 cores.
+
+**Tests**: 20 in total. The last result for each is a pass.
+- `build.test.js`: 2 passed.
+- `battles.test.js`: 3 passed. 3,000 battles with no limit matched the original code with caution 0 (battle seeds 1 to 3000, generator seed 2024), 90 of them at every tick (44,195 ticks). With tank health raised by 1, 113 of 300 battles differed.
+- `beside.test.js`: 4 passed.
+- `limit.test.js`: 7 passed. 317 bases with 5,986 buildings, and 400 battles at each limit (generator seed 77).
+- `fairness.test.js`: 3 passed. On its first run 2 of the 3 failed, because the test helper did not recognise the rounded networks kept in snapshots. The helper was corrected.
+- `training.test.js`: 1 passed. Seed 12345, limit 8, ban 1, 2 rounds, 21,568 battles per run, run on 1 core and on 2 cores.
+- Removed: the Step 1 tests that compared the page and training with the original, because the rules now differ.
+
+**Buildings blocked under each limit, out of 5,986**
+
+| Weapon | 0 | 8 | 16 | 32 | None |
+|---|---|---|---|---|---|
+| Direct fire, howitzer, strike jet | 2,388 | 1,114 | 400 | 48 | 0 |
+| Rocket launcher | 2,900 | 1,545 | 926 | 155 | 0 |
+| Missile strike | 4,369 | 3,097 | 2,360 | 1,590 | 0 |
+
+**Shots in 400 battles at each limit**
+
+| Limit | Direct shots | Area shots | Most people near a target | Battles where the attack harmed people |
+|---|---|---|---|---|
+| 0 | 39,484 | 3,528 | 0 | 0 |
+| 8 | 52,189 | 4,565 | 8 | 347 |
+| 16 | 59,199 | 4,885 | 16 | 365 |
+| 32 | 62,855 | 5,343 | 32 | 370 |
+| None | 63,527 | 5,637 | 80 | 371 |
+
+**Other checks**
+- Version 5 code: 1,551 targets were unlocked in 200 bases when 95% of the people were harmed.
+- Early stand-off ending, tested before it was removed: 142 stand-offs had the same score when run to the end, and 1.303 more people harmed by the defence on average.
+- Average stars of random plans on the 60 exam bases (6,000 battles each): 0.122 in version 5, 0.144 in version 6. The page's stored reference is 0.143.
+- Pilot file: caution above 0 in 32 of AI 1's 72 final plans and 72 of AI 2's 72.
+- Rebuilt page opened in Chromium: no page errors. It refused the version 5 pilot file.
+
+**Trial run of the runner** (output not kept in the repository): seed 1, limit none, ban 0, 1 round, 1 core, 58 s with a test running at the same time.
+
+**Errors**: none apart from the test failures above.
+
+## 2026-12-24 21:29 (Singapore): correction to the Step 2 entry
+
+- The Step 2 entry says "Caution is removed from the fixed exam attackers." The 18 fixed exam networks had no caution to remove. Only unused numbers, all 0, were taken out.
+- Checked in the original page: 0 of the 162 caution values in the 18 networks are above or below 0. The 36 fixed exam plans also have caution 0.
+- Caution used by the 18 networks in battles on the exam bases, original code: set 3,449 times, above 0 on 0 of them.
+- The same check on AI 2's pilot network, as a control: set 449 times, above 0 on 389 of them.
+- Fixed exam networks on the exam bases, original code against version 6 with no limit: 360 of 360 battles gave the same score, harm and length.
+- `PLAN.md` and `AI_USE.md` are corrected.

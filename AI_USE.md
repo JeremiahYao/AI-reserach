@@ -31,3 +31,24 @@
 - Using 200 shuffles for chance.
 
 Claude wrote the original game from my ideas, I ran the pilot.
+
+## Step 2: people limit
+
+**Claude wrote**
+- The people limit, the removal of the caution number, and the new tests in `test/`.
+- The version 6 section of `PLAN.md`.
+
+**The student decided**
+- Only the people limit and the ban may differ between the six conditions.
+- AI 1 never has a limit, and no caution may be learned.
+- The harm penalty is 0 for both AIs, and harm is still recorded.
+- The limit counts people there at the start, and also covers the blast of area weapons.
+
+**The student found**
+- AI 1 still had caution in 32 of its 72 pilot plans, and AI 2 had two rules at once.
+- Claude had wrongly said that the 18 fixed exam networks had learned caution. The student had them checked, and all their caution weights are 0. Claude confirmed this and corrected `PLAN.md`.
+
+**Claude decided, and the student approved**
+- Stand-offs run to the normal time limit instead of ending early, so harm is counted for equally long.
+- When a plan mutates, the chance that used to go to changing caution is shared among the other mutations.
+- When a person attacks by hand on the page, no limit applies.
