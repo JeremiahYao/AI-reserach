@@ -27,11 +27,11 @@ function openPool(core, cores) {
 }
 
 // One training run. Other versions of the scripts can be passed in, which is how the tests compare with the original page.
-async function train({ seed, care, ban, rounds, cores, core = read('core.js'), learn = read('learn.js'), onRound }) {
+async function train({ seed, limit, ban, rounds, cores, core = read('core.js'), learn = read('learn.js'), onRound }) {
   const pool = openPool(core, cores);
   try {
     const L = new Function('runJobs', core + '\n' + learn + '\nreturn{round,start(s){S=s},state:()=>S,fresh}')(pool.runJobs);
-    L.start(L.fresh(seed, care, ban));
+    L.start(L.fresh(seed, limit, ban));
     while (L.state().round < rounds) { await L.round(); onRound?.(L.state()); }
     return L.state();
   } finally { await pool.close(); }

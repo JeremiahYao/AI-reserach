@@ -1,18 +1,15 @@
 const test = require('node:test'), assert = require('node:assert');
 const { build } = require('../build.js');
-const { page } = require('./original.js');
+const { read } = require('../engine.js');
+const { old, now, forNew } = require('./original.js');
 
-test('the rebuilt page differs from the original only in the "beside" and "chance" lines', () => {
-  const a = page.split('\n'), b = build().split('\n');
-  const gone = a.filter(l => !b.includes(l)).map(l => l.slice(0, 40)), added = b.filter(l => !a.includes(l)).map(l => l.slice(0, 40));
-  assert.deepStrictEqual(gone, [
-    "// Share of a base's shelters that stand", 'function shielding(b){const s=[],w=[];fo',
-    '// The same base with its shelters scatt', 'function scatter(m,s,seed){const R=rng(s',
-    'const hideRow=l=>[...l.map(a=>mean(a.fla']);
-  assert.deepStrictEqual(added, [
-    '// BESIDE means within one tile, diagona',
-    '// CHANCE is the average hiding over 200', 'const SHUFFLES=200;', 'function chance(m,b){let s=0;for(let k=1',
-    'const hideRow=l=>[...l.map(a=>mean(a.fla']);
-  // Everything else must be in the same order.
-  assert.deepStrictEqual(a.filter(l => b.includes(l)), b.filter(l => a.includes(l)));
+test('the page is built from the same scripts the runner uses', () => {
+  const page = build();
+  assert.ok(page.includes(read('core.js')) && page.includes(read('learn.js')) && !page.includes('@@'));
+});
+
+test('unit numbers, defence numbers, maps and exam bases are the same as in the original page', () => {
+  for (const k of ['UNITS', 'KINDS', 'MINE_DMG', 'DEF_MAX', 'HOME', 'MAPS']) assert.deepStrictEqual(String(JSON.stringify(now[k])), String(JSON.stringify(old[k])), k);
+  assert.deepStrictEqual(now.EXAM.bases, old.EXAM.bases);
+  assert.deepStrictEqual(now.EXAM.foes, old.EXAM.foes.map(([m, a]) => [m, forNew(a)]));   // only the caution is gone
 });

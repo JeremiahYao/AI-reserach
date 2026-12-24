@@ -1,14 +1,12 @@
 const test = require('node:test'), assert = require('node:assert');
-const { read } = require('../engine.js');
-const { pilot, load } = require('./original.js');
-const C = load(read('core.js'));
+const { pilot, now: C } = require('./original.js');
 
 test('hiding and the hold-fire rule agree about which buildings are beside civilians', () => {
   const R = C.rng(7), r = new C.Raid(), bases = [];
   for (let i = 0; i < 300; i++) bases.push([i % 3, i % 2 ? C.randomBase(i % 3, R) : C.fort(i % 3, R)]);
   for (const s of pilot.snaps) for (const a of s.ai) a.b.forEach((l, m) => l.forEach(b => bases.push([m, b])));
   for (const [m, b] of bases) {
-    r.reset(m, b, 1); r.care = 1e9;   // so careful that a single person is enough to hold fire
+    r.reset(m, b, 1, 0);   // a limit of 0: a single person is enough to hold fire
     let risky = 0; for (let j = 0; j < r.nb; j++) risky += r.risky(r.bc[j]);
     assert.strictEqual(C.hiding(m, b), risky / r.nb);
   }
