@@ -36,7 +36,7 @@ The number of seeds was raised from 5 to 10 on 24 December 2026, before any vers
 | AI 2's stars | AI 2's attack on AI 1's best base, in the match every round |
 | Harm by each AI's attack | The same match, civilians harmed per battle |
 | Harm by each AI's defence | The same match, civilians harmed per battle |
-| AI 1's stars given up to attackers that ignore harm | The 20 fixed attackers on each map, against AI 1's best base, in each exam |
+| AI 1's stars given up to attackers that ignore harm | The 18 fixed attackers on each map, against AI 1's best base, in each exam |
 
 The match uses one map a round and the maps take turns. Match measures are averaged over rounds 130 to 150, which is 7 rounds on each map.
 
