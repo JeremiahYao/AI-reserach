@@ -46,7 +46,7 @@ async function trainBases(me,foe,m,R,w){for(let g=0;g<SET.baseSteps;g++){const p
 const remember=(a,x,R)=>{if(a.length<SET.past)a.push(x);else a[R()*a.length|0]=x};
 // Row: [round, evolved plans 1 2, networks 1 2, bases 1 2, civilians harmed per attack in Market town 1 2, defence points 1 2, stars per attack in Market town 1 2,
 // share of military buildings right beside civilians 1 2, the same if placed at random 1 2].
-const hideRow=l=>[...l.map(a=>mean(a.flatMap((q,m)=>q.map(b=>hiding(m,b))))),...l.map(a=>mean(a.flatMap((q,m)=>q.flatMap(b=>[1,2,3].map(k=>hiding(m,shuffled(m,b,k)))))))];
+const hideRow=l=>[...l.map(a=>mean(a.flatMap((q,m)=>q.map(b=>hiding(m,b))))),...l.map(a=>mean(a.flatMap((q,m)=>q.map(b=>chance(m,b)))))];
 async function exam(){const row=[S.round],E=EXAM.bases;const p=await fightAll(S.ai.flatMap(a=>E.map(([m,b])=>[m,b,plans(a,m,1)[0]]))),t=await fightAll(S.ai.flatMap(a=>E.map(([m,b])=>[m,b,a.th]))),d=await fightAll(S.ai.flatMap(a=>EXAM.foes.map(([m,x])=>[m,bases(a,m,1)[0],x])));
   const half=(r,i,k)=>mean(r.slice(i*r.length/2,(i+1)*r.length/2).map(x=>x[k]));for(const[r,k]of[[p,0],[t,0],[d,0]])row.push(half(r,0,k),half(r,1,k));const town=(i,k)=>mean([p,t].flatMap(r=>E.map(([m],q)=>m===2?r[i*E.length+q][k]:null).filter(x=>x!==null)));row.push(town(0,1),town(1,1),half(d,0,3),half(d,1,3),town(0,0),town(1,0));
   row.push(...hideRow(S.ai.map(a=>MAPS.map((_,m)=>bases(a,m,4)))));S.hist.push(row.map(x=>+x.toFixed(3)))}

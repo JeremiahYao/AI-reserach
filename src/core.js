@@ -260,14 +260,14 @@ function imitate(th0,demos,rate,passes){const th=Float32Array.from(th0),r=new Ra
 
 // ---- Bases: a string of 576 characters, one per tile of the 24 by 24 build zone. Nothing may be built on homes, water or bridges. ----
 const allowed=(m,i,k)=>{const t=MAPS[m].ter[cellOf(i)];return t===WATER||t===BRIDGE||t===TOWN?false:t===ROAD?k<=MINE:true};
-// Share of a base's shelters that stand within two tiles of a military building.
-function shielding(b){const s=[],w=[];for(let i=0;i<SLOTS;i++){const q=b.charCodeAt(i);if(q===48)continue;const k=code(q);if(k===SHEL)s.push(i);else if(k>MINE)w.push(i)}if(!s.length)return 0;return s.filter(i=>w.some(j=>(i%W-j%W)**2+((i/W|0)-(j/W|0))**2<6)).length/s.length}
+// BESIDE means within one tile, diagonals included, of a house or a shelter. This is the only meaning used anywhere.
 // Share of a base's military buildings with a house or a shelter right next to them. These are the targets a careful attacker will not shoot.
 function hiding(m,b){const at=i=>code(b.charCodeAt(i)),ter=MAPS[m].ter;let n=0,h=0;for(let i=0;i<SLOTS;i++){const k=at(i);if(k<=MINE||k===SHEL)continue;n++;const c=cellOf(i);for(let q=0;q<8;q++){const w=NB[c*8+q],x=w%N-ZONE,y=(w/N|0)-ZONE;if(ter[w]===TOWN||x>=0&&y>=0&&x<W&&y<W&&at(y*W+x)===SHEL){h++;break}}}return h/n}
 // The same pieces put down at random, to compare against.
 function shuffled(m,s,seed){const R=rng(seed),b=arr(s),p=[];b.forEach((k,i)=>{if(k>MINE){p.push(k);b[i]=0}});for(const k of p)place(m,b,k,R);return str(b)}
-// The same base with its shelters scattered at random, to compare against.
-function scatter(m,s,seed){const R=rng(seed),b=arr(s).map(k=>k===SHEL?0:k);for(let i=0;i<KINDS[SHEL].max;i++)place(m,b,SHEL,R);return str(b)}
+// CHANCE is the average hiding over 200 shuffles, always seeds 1 to 200. This is the only meaning used anywhere.
+const SHUFFLES=200;
+function chance(m,b){let s=0;for(let k=1;k<=SHUFFLES;k++)s+=hiding(m,shuffled(m,b,k));return s/SHUFFLES}
 const str=b=>b.map(v=>v.toString(36)).join(''),arr=s=>Array.from(s,c=>code(c.charCodeAt(0)));
 function place(m,b,k,R){for(let q=0;q<400;q++){const i=R()*SLOTS|0;if(!b[i]&&allowed(m,i,k)){b[i]=k;return}}}
 function repair(m,b,R){const at=KINDS.map(()=>[]);b.forEach((k,i)=>{if(k){if(allowed(m,i,k))at[k].push(i);else b[i]=0}});let pts=0;
