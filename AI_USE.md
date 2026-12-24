@@ -29,3 +29,5 @@
 
 **Claude decided, for the student to confirm**
 - Using 200 shuffles for chance.
+
+Claude wrote the original game from my ideas, I ran the pilot.
