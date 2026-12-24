@@ -68,6 +68,7 @@ Claude wrote the original game from my ideas, I ran the pilot.
 **The student's predictions**
 - Prediction 1: the numbers and reasons are the student's own. Claude, in another chat, helped with the wording. The student later changed some of the numbers, before any runs.
 - Prediction 2: the numbers are the student's own. The student discussed the reasoning with Claude in another chat. Claude put the packing explanation into words, and the student agreed it was what they meant.
+- Prediction 3: the numbers and reasons are the student's own. Claude, in another chat, helped with the wording.
 
 **Claude decided, and the student approved**
 - The seeds are 1 to 10.

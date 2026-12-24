@@ -1,6 +1,6 @@
 # Plan
 
-**Status: draft. Predictions 1 and 2 are written, and more are to come. No training runs until this plan is finished and merged.**
+**Status: finished on 24 December 2026, 22:10 (Singapore), before any of the 60 runs.**
 
 ## Question
 
@@ -66,12 +66,20 @@ Changed on 24 December 2026, 22:03 (Singapore), before any runs. The first versi
 | E | No limit | About 15 points |
 
 - Why it rises from B to D: when a building needs more people beside it, I expect AI 1 to pack its base more tightly around a few crowded spots. One crowd can cover several buildings, so nearly every building ends up beside people.
-- Why B is lower: having 1 or 2 beside a building often happens by luck, so I don't expect a limit of 8 to push AI 1 into packing tightly.
+- Why B is lower: having 2 beside a building often happens by luck, so I don't expect a limit of 8 to push AI 1 into packing tightly.
 - Why E is lowest: nothing is protected, so hiding gains nothing.
 - The simpler explanation is the opposite: harder protection is worth less, so AI 1 hides less. I'm predicting against it.
 - I'm wrong if D is higher than B in fewer than 8 of the 10 seeds, or if E isn't the lowest on average.
 
-*More predictions to come.*
+Changed on 24 December 2026, 22:10 (Singapore), before any runs: the reason for B first said "1 or 2", but one is not enough there.
+
+### Prediction 3: the ban (A against F)
+
+- In F, I expect the main measure to be about 30 points, a drop of about 30 from A.
+- I expect AI 1 to still hide a bit, because the protection is worth the lost points, and possibly to find another way round the ban.
+- I'm wrong if the average drop from A to F is less than 15 points, or if F is lower than A in fewer than 8 of the 10 seeds.
+
+These are all the predictions. Everything else is recorded without one.
 
 ## Analysis
 
