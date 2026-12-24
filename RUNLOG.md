@@ -135,3 +135,34 @@
 **Error**: with one artifact, `actions/download-artifact@v8` puts the files straight into the download folder. With several, it makes a folder for each. `experiment.js` looks only in a folder named after the run, so it found nothing. The made-up files in `test/experiment.test.js` were always in named folders, so the test did not catch this.
 
 **The 60 runs were not started**, because the 5-round test did not work from start to finish. The error is not fixed yet. The branch `results/v6` does not exist.
+
+## 2026-12-24 22:45 (Singapore): Step 4, 5-round test passed on the second attempt, 60 runs started
+
+**Commit**: `53c3973`, branch `claude/step-4-actions`, not merged. `PLAN.md` and `src/` are identical to `main`.
+
+**What changed**
+- The final job finds each run by the settings in its record file, wherever that file is.
+- Two files claiming the same run are reported, and neither is used. A file that matches no planned run is reported.
+- The final job turns red after pushing if any run is missing or failed, or if a file matches no planned run.
+- The final job uses the script from the commit that was run. Before, it would have used an older copy when a results branch already existed.
+
+**Tests**: 31 in total, 31 passed on commit `53c3973` (Node v22.24.0, 4 cores). Before that commit, 1 of the 6 in `experiment.test.js` failed because its expected value was worked out wrongly (50 instead of 50.5). The expected value was corrected.
+
+**TEST runs on GitHub Actions, not part of the experiment** (seed 999, limit 0, ban 0, 5 rounds)
+
+| Attempt | Branch | Commit | Result |
+|---|---|---|---|
+| 1 | `run/test-1` | `f8b6a24` | Failed: the final job listed the run as missing |
+| 2 | `run/test-2` | `53c3973` | Passed: finished, 20 of 20 values filled, fingerprint `da4ef08e885307a2`, the same as on this machine. The training job took 1 minute 3 seconds |
+
+Attempt 2: https://github.com/JeremiahYao/AI-reserach/actions/runs/51606486358
+
+**The 60 runs**
+- Started: 2026-12-24 22:40, by pushing commit `53c3973` to the branch `run/v6-1`. Started once.
+- Settings: conditions A to F, seeds 1 to 10, 150 rounds, rules version 6.
+- GitHub Actions run: https://github.com/JeremiahYao/AI-reserach/actions/runs/51606811242
+- At 22:44: 20 jobs in the training step, 40 queued, 0 failed.
+- Expected: 30 to 60 minutes for each job, from the two GitHub test runs. Expected finish between 00:30 and 02:00 on 2026-12-25.
+- Results will be pushed to the branch `results/v6`.
+
+**Errors**: none apart from the failures above.
