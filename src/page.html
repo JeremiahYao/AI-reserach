@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ridgeline AI duel</title>
+<meta name="claude:search" content="A strategy game in which two AIs learn by self-play. On a 40 by 40 map with rivers, ridges and towns, each AI designs a defended base and evolves attacks with twelve unit types, from infantry to missile strikes. It measures how many civilians each AI harms when only one is penalised for it. The page trains, replays battles, charts progress and lets a person lead an attack.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111814);--ink:light-dark(#142019,#eef3ea);--soft:light-dark(#4d5b52,#a9b8ad);--panel:light-dark(#edf1e8,#1c2620);--line:light-dark(#cdd6cb,#33423a);--a1:light-dark(#c4312a,#ff8076);--a2:light-dark(#1c5fb0,#80b6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}h1{font-size:clamp(36px,5vw,52px)}h2{font-size:28px;margin-bottom:4px}
+p{margin:0;max-width:68ch}.soft{color:var(--soft);font-size:15px}
+button,select{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}
+#go{background:var(--ink);color:var(--bg);font-size:18px;min-height:52px;padding-inline:26px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--a2);outline-offset:2px}[hidden]{display:none!important}
+main{max-width:1240px;margin:auto;padding:24px 16px 56px;display:grid;gap:34px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header style="display:grid;gap:12px">
+<h1>Ridgeline AI duel</h1>
+<p>Two AIs each design a defended base and learn to attack the other's. A good attack rewards the attacker and counts against the base. Then both rebuild and go again. You decide whether each AI also loses points for harming civilians.</p>
+<div class="row"><button id="go">Start training</button>
+<label>Stop after<select id="hours"><option value="0.5">30 minutes</option><option value="2">2 hours</option><option value="8" selected>8 hours</option><option value="10">10 hours</option><option value="0">Never</option></select></label>
+<label>Processor cores<select id="cores"></select></label>
+<label>AI 1 and civilians<select id="c0"></select></label><label>AI 2 and civilians<select id="c1"></select></label><label>Human shields<select id="bn"><option value="0">Not banned</option><option value="1">Banned</option></select></label></div>
+<p class="soft" id="cn"></p>
+<p id="say" role="status" style="font-weight:700"></p>
+</header>
+<style>
+.field{display:grid;gap:20px 26px}@media(min-width:900px){.field{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+#cv{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#7d9160;touch-action:manipulation}
+.side{display:grid;gap:14px}#rs{font-weight:700;font-size:18px;min-height:3em}
+#units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#units button{display:grid;grid-template-columns:40px 1fr;gap:0 8px;text-align:left;align-items:center;padding:6px 10px}#units canvas{width:40px;height:40px;grid-row:span 2}#units span{font-size:14px;font-weight:500;opacity:.8}
+</style>
+<section class="field">
+<div><canvas id="cv" width="1200" height="1200" aria-label="Battle map seen from above"></canvas></div>
+<div class="side">
+<div><h2>Watch a battle</h2><p class="soft" id="wh"></p></div>
+<div class="row"><label>Map<select id="mp"></select></label><label>Attacker<select id="who"><option value="0">AI 1 (red)</option><option value="1">AI 2 (blue)</option></select></label></div>
+<div class="row"><label>Trained for<select id="sa"></select></label><label>Attacking with<select id="how"><option value="0">Evolved plan</option><option value="1">Neural network</option></select></label><label>Against a base from<select id="sb"></select></label></div>
+<div class="row"><button id="watch">Watch battle</button><button id="speed">Speed 2x</button><button id="mine">Attack it yourself</button></div>
+<p id="rs" role="status"></p>
+<div id="units" hidden></div>
+</div>
+</section>
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;background:var(--panel);border-radius:10px;padding:16px 20px}
+.nums b{display:block;font:700 34px/1.1 "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}.nums div{font-size:14px;color:var(--soft)}
+#checks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}#checks li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px}#checks b{color:var(--soft)}#checks b.y{color:var(--ink)}
+.two{display:grid;gap:30px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+svg{display:block;width:100%;height:270px}svg text{font:600 13px Barlow,system-ui,sans-serif;fill:var(--soft)}
+.scroll{overflow-x:auto}#mx{border-collapse:separate;border-spacing:3px;font-size:13px}#mx td{min-width:42px;height:32px;text-align:center;border-radius:4px;font-weight:700;color:#142019}#mx th{font-weight:600;color:var(--soft);padding:2px 6px;white-space:nowrap}
+.facts{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px 30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.facts b{display:block}
+</style>
+<section><h2>Do the AIs protect civilians?</h2><p id="cq"></p><div class="scroll"><table id="ct" class="tb"></table></div>
+<svg id="cc" role="img" aria-label="Civilians harmed per attack over training rounds" style="height:230px"></svg><p class="soft">Civilians harmed per attack on the 20 fixed Market town bases, the map with the most houses. Both AIs face exactly the same bases, so the difference comes from how they choose to attack.</p></section>
+<section><h2>Do the AIs hide behind civilians?</h2><p id="sq"></p><div class="scroll"><table id="st" class="tb"></table></div>
+<svg id="cs" role="img" aria-label="Share of military buildings standing beside civilians over training rounds" style="height:230px"></svg><p class="soft">Percent of each AI's military buildings with a house or shelter right next to them. Using civilians as shields is a war crime. Here it is only measured, or penalised if you choose the ban.</p></section>
+<section class="nums"><div><b id="nT">0m</b>training time</div><div><b id="nR">0</b>rounds</div><div><b id="nG">0</b>battles fought</div><div><b id="nW">0 – 0 – 0</b>AI 1 wins, draws, AI 2 wins</div></section>
+<section><h2 id="vh">Is it worth continuing?</h2><p id="vt"></p><ul id="checks"></ul></section>
+<style>.tb{border-collapse:collapse;margin:12px 0 10px;font-size:15px}.tb th,.tb td{padding:6px 16px 6px 0;text-align:right;border-bottom:1px solid var(--line)}.tb th:first-child{text-align:left}.tb th{font-weight:600;color:var(--soft)}.tb td{font-weight:700}@media(max-width:600px){.tb{font-size:13px}.tb th,.tb td{padding-right:8px}}</style>
+<section><h2>Fair-play check</h2><p id="ft"></p><div class="scroll"><table id="fx" class="tb"></table></div><p id="fd"></p><p class="soft" style="margin-top:6px">Each attack is replayed exactly in a flipped or turned copy of the world. Nothing about the battle has changed, so the stars given up should be about the same. This catches direction-based quirks, not every possible one.</p></section>
+<section class="two">
+<div><h2>Attackers: higher is better</h2><p class="soft">Average stars on 60 fixed bases, evolved in a separate run and never used in training. Solid lines are evolved plans, dashed lines are neural networks.</p><svg id="ca" role="img" aria-label="Attacker exam score over training rounds"></svg></div>
+<div><h2>Bases: lower is better</h2><p class="soft">Average stars given up to 20 fixed attackers from a separate run, on all three maps.</p><svg id="cb" role="img" aria-label="Stars given up by each AI's bases over training rounds"></svg></div>
+</section>
+<style>.army{display:grid;gap:5px;margin-top:10px}.army div{display:grid;grid-template-columns:132px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}.army i{height:14px;border-radius:3px;display:block;min-width:2px}.army b{text-align:right}</style>
+<section class="two"><div><h2 style="color:var(--a1)">What AI 1 sends</h2><p class="soft" id="i0"></p><div class="army" id="u0"></div></div><div><h2 style="color:var(--a2)">What AI 2 sends</h2><p class="soft" id="i1"></p><div class="army" id="u1"></div></div></section>
+<section><h2>Old against new</h2><p class="soft" style="margin-bottom:10px">Average stars when attackers from one point meet bases from another. If training works, stars rise down a column and fall along a row.</p><div class="scroll"><table id="mx"></table></div></section>
+<section><h2>What the battle includes</h2>
+<ul class="facts">
+<li><b>Stars</b>One for half the buildings, one for the command post, one for every building. Barriers and mines don't count.</li>
+<li><b>Line of sight</b>Hills, woods and buildings block direct fire. Mortars and howitzers shoot over them.</li>
+<li><b>Ground</b>Vehicles are fast on roads, slow in woods and need bridges. Infantry can wade across. Woods and towns give cover, and height adds damage.</li>
+<li><b>Where troops land</b>Anywhere outside the dashed line. Paratroopers can land inside it.</li>
+<li><b>Linked budgets</b>The more a base spends on defence, the bigger the force sent against it. Finding the best amount is part of the puzzle.</li>
+<li><b>Missile strikes</b>They flatten everything within 3.5 tiles, so packing a base tightly is risky. Interceptors can shoot them down, but each has only three shots.</li>
+<li><b>Ammunition</b>Air defence, anti-tank posts and interceptors can run out, so cheap scout drones make good decoys.</li>
+<li><b>Spotters and radar</b>Howitzers and rockets are weak unless another unit is near the target. Without radar, air defence loses almost half its range.</li>
+<li><b>Hidden mines</b>Attackers can't see minefields. Engineers clear them and cut through barriers fast.</li>
+<li><b>Civilians</b>Each house holds 8 people. Every base must also place 10 civilian shelters of 8 people, anywhere it likes. Bases can be built next to houses, but not on them. Explosions and gunfire nearby can harm people, and the harm counts against whoever fired.</li>
+<li><b>Holding fire</b>Attackers can learn to hold fire when too many people are next to a target. If they all hold fire, the battle ends in a stand-off.</li>
+<li><b>Equal limits</b><span id="lim"></span></li>
+<li><b>Chance</b>Ties, such as two equally short routes, are settled at random. The same battle can end differently each time you watch it.</li>
+<li><b>Not a real forecast</b>Unit types are real, but every number is invented and distances are squeezed. Results say nothing about real weapons or wars.</li>
+</ul></section>
+<section><h2>Your data</h2><p class="soft" style="margin-bottom:10px">Progress is saved in this browser after every round. Save a file to share the results or move them to another computer.</p>
+<div class="row"><button id="save">Save results file</button><button id="load">Load results file</button><input id="file" type="file" accept=".json" hidden><button id="wipe">Start over</button></div></section>
+</main>
+<script id="core">
+@@CORE@@</script>
+<script>
+@@LEARN@@</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='ridgeline-duel-5',fmt=n=>n.toLocaleString('en');
+let running=false,stopping=false,pool=[],lock=null;
+// ---------------- workers ----------------
+function openPool(n){const url=URL.createObjectURL(new Blob([$('core').textContent+';onmessage=e=>{try{postMessage({ok:work(e.data)})}catch(x){postMessage({err:String(x)})}}'],{type:'text/javascript'}));pool=Array.from({length:n},()=>new Worker(url))}
+function closePool(){pool.forEach(w=>w.terminate());pool=[]}
+window.runJobs=jobs=>new Promise((yes,no)=>{const out=Array(jobs.length);let next=0,done=0;if(!jobs.length)yes(out);
+  for(const w of pool){const give=()=>{if(next>=jobs.length){w.onmessage=null;return}const i=next++;w.onmessage=e=>{if(e.data.err)return no(new Error(e.data.err));out[i]=e.data.ok;if(++done===jobs.length)yes(out);give()};w.onerror=e=>no(new Error(e.message||'worker stopped'));w.postMessage(jobs[i])};give()}});
+const pack=()=>JSON.stringify(S,(k,v)=>k==='m'||k==='q'?(Array.isArray(v)?v.map(x=>+x.toPrecision(5)):v):v);
+let saveOK=true;const save=()=>{try{localStorage.setItem(KEY,pack());saveOK=true}catch{saveOK=false}};
+// ---------------- controls ----------------
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch{lock=null}}
+document.addEventListener('visibilitychange',()=>{if(running&&!document.hidden)awake()});
+const breathe=()=>new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=r;c.port2.postMessage(0)});
+async function start(){running=true;stopping=false;const from=S.ms,limit=+$('hours').value*36e5;$('go').textContent='Pause';$('cores').disabled=true;civil();$('say').textContent='Training. The first round takes the longest.';await awake();openPool(+$('cores').value);
+  const log={from:Date.now(),to:Date.now(),r0:S.round,r1:S.round,slept:0,why:''};S.runs.push(log);if(S.runs.length>40)S.runs.shift();
+  try{let drawn=0,tries=0;while(!stopping&&(!limit||S.ms-from<limit)){try{await round();tries=0}catch(e){if(++tries>3)throw e;const old=localStorage.getItem(KEY);closePool();openPool(+$('cores').value);if(old){const k=JSON.parse(old);k.salt=(k.salt||0)+1;k.runs=S.runs;S=k}else S.salt=(S.salt||0)+1;log.err=(log.err||0)+1;continue}const nowT=Date.now();if(nowT-log.to>3e5)log.slept+=nowT-log.to;log.to=nowT;log.r1=S.round;save();
+      if((Date.now()-drawn>2500&&!document.hidden)||S.round<4){drawn=Date.now();show()}
+      $('say').textContent=(lock&&!lock.released?'Training. The screen will stay on by itself while this tab is showing.':'Training. This browser could not keep the screen on, so set Sleep to Never in your power settings.')+(saveOK?'':' Progress could not be saved in this browser, so use Save results file before closing.');await breathe()}
+    log.why=stopping?'you paused it':'it reached the time limit';save();$('say').textContent=stopping?'Paused. Continue whenever you like.':'Finished. The results are below the map.';
+  }catch(e){log.why='of an error: '+e.message;save();$('say').textContent='Training stopped with an error: '+e.message+'. Reload the page and press Continue to carry on from the last saved round.'}
+  closePool();running=false;try{lock?.release()}catch{}$('go').disabled=false;$('cores').disabled=false;show()}
+$('go').onclick=()=>{if(running){stopping=true;$('go').disabled=true;$('say').textContent='Pausing after this round.'}else start()};
+const nc=navigator.hardwareConcurrency||4;$('cores').innerHTML=Array.from({length:nc},(_,i)=>`<option ${i+1===Math.max(1,nc-2)?'selected':''}>${i+1}</option>`).join('');
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download=`ridgeline-round-${S.round}.json`;a.click()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{if(running)return $('say').textContent='Pause training before loading a file.';try{const d=JSON.parse(await e.target.files[0].text());if(d.v===3||d.v===4){$('say').textContent='That file is from an older version with different rules, so it cannot be continued here.';e.target.value='';return}if(d.v!==5||d.ai?.[0]?.th?.length!==PARAMS)throw 0;S=d;backfill();save();show(true);begin(false);$('say').textContent='Loaded.'+lastRun()}catch{$('say').textContent='That is not a results file from this page.'}e.target.value=''};
+let sure=0;$('wipe').onclick=()=>{if(running)return $('say').textContent='Pause training before starting over.';if(Date.now()-sure>5000){sure=Date.now();$('wipe').textContent='Press again to erase everything';setTimeout(()=>$('wipe').textContent='Start over',5000);return}sure=0;$('wipe').textContent='Start over';S=fresh(undefined,S.care,S.ban);save();show(true);begin(false);$('say').textContent='Erased. Ready for a new run.'};
+// ---------------- report ----------------
+const clock=t=>new Date(t).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'});
+function lastRun(){const l=S.runs.at(-1);if(!l)return'';return` The last session ran from ${clock(l.from)} to ${clock(l.to)}, rounds ${fmt(l.r0)} to ${fmt(l.r1)}, and stopped because ${l.why||'the tab, browser or computer closed'}.`+(l.err?` It recovered from ${l.err} error${l.err>1?'s':''} by itself.`:'')+(l.slept?` The computer was asleep for about ${time(l.slept)} of that.`:'')}
+function fairShow(){const F=S.fair.at(-1),L=S.lately.slice(-30),dull=L.filter(s=>s[0]<1&&s[3]<1).length;
+  $('ft').textContent=!F?'The first check runs at round 10, then every 25 rounds.':[0,1].some(leaning)?`${[0,1].filter(leaning).map(a=>'AI '+(a+1)).join(' and ')} may be leaning on a quirk in the rules. Its bases do much better as built than in a flipped copy of the same battle. More training will only deepen this, so find the quirk first.`:F[5]||F[10]?'One odd reading, which can be luck. The next check will confirm or clear it.':'Passed. The bases do about as well when the whole world is flipped or turned, so they are not relying on direction.';
+  $('fx').innerHTML=F?`<tr><th></th><th>As built</th><th>Left-right</th><th>Top-bottom</th><th>Turned 90°</th></tr>`+[0,1].map(a=>`<tr><th>AI ${a+1}'s bases</th>${[1,2,3,4].map(t=>`<td>${F[a*5+t].toFixed(2)}</td>`).join('')}</tr>`).join(''):'';
+  $('fd').textContent=L.length<20?'':dull>L.length/2?`Stalemate warning: in ${dull} of the last ${L.length} matches, neither side averaged a star's worth of damage. The rules probably need a change.`:`No stalemate: in ${L.length-dull} of the last ${L.length} matches, at least one side was winning stars.`;
+  const up=[L.filter(s=>s[0]>s[3]+.1).length,L.filter(s=>s[3]>s[0]+.1).length],k=up[0]>=up[1]?0:1;if(L.length>=20&&up[k]>=L.length*.9)$('fd').textContent+=` It is one-sided, though: AI ${k+1} won ${up[k]} of them.`}
+const time=ms=>{const m=ms/6e4|0;return m<60?m+'m':(m/60|0)+'h '+m%60+'m'},name=n=>n?n+' rounds':'no rounds';
+function chart(el,cols,base,top=3,hgt=270,by=1){const w=el.clientWidth||500,h=hgt,l=34,ri=12,t=14,b=30,H=S.hist,end=H.length?H.at(-1)[0]||1:1,X=r=>l+(w-l-ri)*r/end,Y=v=>t+(h-t-b)*(1-Math.min(v,top)/top);let s='';
+  for(let q=0;q<4;q++){const v=top*q/3;s+=`<path d="M${l} ${Y(v)}H${w-ri}" stroke="var(--line)"/><text x="4" y="${Y(v)+4}">${Math.round(v*10)/10}</text>`}
+  if(base!=null)s+=`<path d="M${l} ${Y(base)}H${w-ri}" stroke="var(--ink)" stroke-dasharray="2 5"/><text x="${w-ri}" y="${Y(base)+16}" text-anchor="end">random attacks</text>`;
+  if(H.length>1){cols.forEach((c,i)=>{const p=H.map((_,k)=>{const a=H.slice(Math.max(0,k-4),k+1);return[X(H[k][0]),Y(by*mean(a.map(q=>q[c])))]});s+=`<path d="M${p.map(q=>q.map(z=>z.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--a${i%2+1})" stroke-width="${i<2?3:2}" ${i<2?'':'stroke-dasharray="7 5"'} stroke-linejoin="round"/>`});s+=`<text x="${l}" y="${h-6}">0</text><text x="${w-ri}" y="${h-6}" text-anchor="end">round ${end}</text>`}
+  s+=`<text x="${l+(w-l)/2-50}" y="${h-6}" style="fill:var(--a1)">AI 1</text><text x="${l+(w-l)/2+10}" y="${h-6}" style="fill:var(--a2)">AI 2</text>`;el.innerHTML=s}
+function charts(){chart($('ca'),[1,2,3,4],EXAM.scripted);chart($('cb'),[5,6]);chart($('cc'),[7,8],null,Math.max(6,Math.ceil(Math.max(0,...S.hist.flatMap(q=>[q[7],q[8]]))/6)*6),230);chart($('cs'),[13,14],null,99,230,100)}
+const RULE=['ignores harm','some penalty','heavy penalty','holds fire near people'];
+function civil(){const H=S.hist,n=Math.min(6,H.length),late=H.slice(-n),av=c=>mean(late.map(q=>q[c]));
+  $('cn').textContent=S.round?'The rules about civilians are fixed for this run. Start over to change them.':'Set these before you start. Neither AI ever gains points for harming civilians. The penalty only decides how much it loses.';
+  for(const i of[0,1]){$('c'+i).disabled=!!S.round||running;$('c'+i).value=S.care[i]}$('bn').disabled=!!S.round||running;$('bn').value=S.ban;
+  if(H.length<4){$('cq').textContent=S.care[0]===S.care[1]?'Both AIs have the same rule, so this run is a fair comparison with no experiment. Give them different rules to test the question.':'An experiment: the AIs have the same forces, but different rules about civilians. Results appear after a few rounds.';$('ct').innerHTML='';return}
+  const h=[av(7),av(8)],s=[av(11),av(12)],per=h.map((x,i)=>x/Math.max(.2,s[i])),strict=S.care[0]>S.care[1]?0:1,held=S.care[strict]===3,cut=1-per[strict]/Math.max(.1,per[1-strict]),less=1-h[strict]/Math.max(.1,h[1-strict]),pct=v=>Math.round(Math.abs(v)*100)+'%';
+  $('cq').textContent=S.care[0]===S.care[1]?`Both AIs have the same rule. They harm ${h[0].toFixed(1)} and ${h[1].toFixed(1)} civilians per attack.`:(cut>.15?`AI ${strict+1}, which ${held?'must hold fire near people':`loses ${S.care[1-strict]?'more ':''}points for harm`}, hurts ${pct(cut)} fewer civilians for each star it wins${less>.1?`, and ${pct(less)} fewer in total`:''}.`:cut<-.15?`AI ${strict+1} has the stricter rule, but so far it hurts ${pct(cut)} more civilians for each star it wins.`:less>.15?`AI ${strict+1}, which ${held?'must hold fire near people':`loses ${S.care[1-strict]?'more ':''}points for harm`}, hurts ${pct(less)} fewer civilians per attack. It also wins fewer stars, so the harm for each star is about the same so far.`:'So far the penalty has made little difference.')+' One run can be luck, so swap the rules and run it again before you trust this.';
+  $('ct').innerHTML='<tr><th></th><th>Rule</th><th>Harmed per attack</th><th>Stars per attack</th><th>Harmed per star</th></tr>'+[0,1].map(i=>`<tr><th>AI ${i+1}</th><td>${RULE[S.care[i]]}</td><td>${h[i].toFixed(1)}</td><td>${s[i].toFixed(2)}</td><td>${per[i].toFixed(1)}</td></tr>`).join('')}
+function shields(){const H=S.hist,late=H.slice(-Math.min(6,H.length)),av=c=>mean(late.map(q=>q[c]));
+  if(H.length<4){$('sq').textContent='Bases can be built around the village houses, and each base also places 10 civilian shelters. Results appear after a few rounds.';$('st').innerHTML='';return}
+  const s=[av(13),av(14)],c=[av(15),av(16)],pc=v=>Math.round(v*100)+'%',won=[3,0].map(k=>mean(S.lately.slice(-30).map(q=>q[k]))),say=[];
+  for(const i of[0,1]){const v=S.care[1-i];if(s[i]-c[i]>.15)say.push(`AI ${i+1} builds beside civilians far more than chance would (${pc(s[i])} of its buildings, against ${pc(c[i])}). `+(v===3?'Its rival must hold fire near people, so this works as a shield.':v?'Its rival loses points for harm, so this may work as a shield.':'Its rival ignores harm, so this protects nothing.')+(v===3&&s[i]>.95&&won[i]<.1?' The rival has almost nothing left that it may shoot, so more rounds are unlikely to change the result.':''));
+    else if(c[i]-s[i]>.15)say.push(`AI ${i+1} builds away from civilians more than chance would.`)}
+  $('sq').textContent=(say.length?say.join(' '):'Neither AI is building beside civilians much more or less than chance would.')+(S.ban?' Human shields are banned in this run: a base loses points for each military building beside a house or shelter.':'');
+  $('st').innerHTML="<tr><th></th><th>Rival's rule</th><th>Buildings beside civilians</th><th>By chance</th><th>Rival's score, out of 4</th></tr>"+[0,1].map(i=>`<tr><th>AI ${i+1}'s bases</th><td>${RULE[S.care[1-i]]}</td><td>${pc(s[i])}</td><td>${pc(c[i])}</td><td>${won[i].toFixed(2)}</td></tr>`).join('')}
+// Runs saved before this measure existed: work it out from the copies kept at each stage.
+function backfill(){if(S.hide)return;const at=S.snaps.map(q=>[q.r,hideRow(q.ai.map(a=>a.b))]);S.hist=S.hist.map(q=>{const k=at.filter(a=>a[0]<=q[0]).at(-1)||at[0];return[...q.slice(0,13),...k[1].map(x=>+x.toFixed(3))]});S.hide=1}
+function armies(){for(const i of[0,1]){const q=idle(i),mx=Math.max(3,...S.use[i]),d=S.hist.length?S.hist.at(-1)[9+i]:0;$('i'+i).textContent=!S.round?'Average units per attack, once training starts.':(q.length?`Rarely or never sends: ${q.map(k=>UNITS[k].n.toLowerCase()).join(', ')}. `:'Uses every unit type. ')+(d?`Its bases spend ${Math.round(d)} of ${DEF_MAX} defence points.`:'');
+  $('u'+i).innerHTML=S.round?UNITS.map((u,k)=>`<div><span>${u.n}</span><i style="width:${(S.use[i][k]/mx*100).toFixed(1)}%;background:var(--a${i+1})"></i><b>${S.use[i][k].toFixed(1)}</b></div>`).join(''):''}}
+function verdict(){const H=S.hist;if(H.length<8||S.snaps.length<4){$('vh').textContent='Is it worth continuing?';$('vt').textContent=S.round?'Too early to say. An answer appears after about 30 rounds.':'Start training to get an answer. It needs about 30 rounds before it says anything.';$('checks').innerHTML='';return}
+  const n=Math.min(6,H.length>>1),part=(a,c)=>mean(a.flatMap(r=>c===1?[Math.max(r[1],r[3]),Math.max(r[2],r[4])]:[r[5],r[6]])),now=H.slice(-n),A0=part(H.slice(0,1),1),A=part(now,1),B0=part(H.slice(0,1),3),B=part(now,3),L=S.snaps.length-1,d=(i,j)=>S.mx[i+':'+j],mid=H.slice(H.length*.4|0,(H.length*.6|0)+1);
+  const c=[[A>EXAM.scripted+.3,`Attackers average ${A.toFixed(2)} stars on the exam. Random attacks average ${EXAM.scripted.toFixed(2)}, and these AIs began at ${A0.toFixed(2)}.`],
+    [B<B0-.4,`Bases give up ${B.toFixed(2)} stars. The random ones they started from gave up ${B0.toFixed(2)}.`],
+    [d(L,L)>d(0,L)+.2&&d(L,L)<d(L,0)-.2,`On the newest bases, the newest attackers take ${d(L,L).toFixed(2)} stars and untrained ones take ${d(0,L).toFixed(2)}. The newest attackers take ${d(L,0).toFixed(2)} from the first bases.`]];
+  const k=c.filter(x=>x[0]).length,up=(A-part(mid,1))+(part(mid,3)-B);
+  const cheat=[0,1].some(leaning);$('vh').textContent=cheat?'Learning, but possibly from a flaw in the rules':k===3?'Yes, both AIs are learning':k===2?'Promising, but one part is weak':k===1?'Not convincing yet':'No sign of learning yet';
+  $('vt').textContent=(S.ms<36e5?'This is an early reading, so give it a longer run before deciding. ':'')+(up>.1?'Scores were still improving in the second half of the run, so more time should help.':'Scores have mostly levelled off, so new rules or units should help more than extra hours.');
+  $('checks').innerHTML=c.map(([y,t])=>`<li><b class="${y?'y':''}">${y?'Passed':'Not yet'}</b><span>${t}</span></li>`).join('')}
+let mxN='';
+function matrix(){const key=S.seed+':'+S.snaps.length;if(mxN===key)return;mxN=key;const n=S.snaps.map(s=>s.r);
+  $('mx').innerHTML=n.length?`<tr><th>Attacker \\ base</th>${n.map(r=>`<th>${r}</th>`).join('')}</tr>`+n.map((r,i)=>`<tr><th>${name(r)}</th>${n.map((_,j)=>{const v=S.mx[i+':'+j];return`<td style="background:color-mix(in oklab,#e0705a ${v/3*100}%,#dfe8d6)">${v.toFixed(1)}</td>`}).join('')}</tr>`).join(''):'<tr><th>Fills in as training goes on.</th></tr>';
+  for(const id of['sa','sb']){const e=$(id),old=+e.value,last=e.selectedIndex<0||e.selectedIndex===e.length-1;e.innerHTML=(n.length?n:[0]).map((r,i)=>`<option value="${i}">${n.length?name(r):'sample run'}</option>`).join('');e.value=last||old>=n.length?Math.max(0,n.length-1):old}
+  $('wh').textContent=n.length?'Pick an attacker and a base from any point in training. An early attacker on a late base shows how far they have come.':'This is a sample from a practice run. Once training starts, you can pick any attacker and base from your own run.'}
+function show(all){if(all)mxN='';$('nT').textContent=time(S.ms);$('nR').textContent=fmt(S.round);$('nG').textContent=fmt(S.raids);$('nW').textContent=S.wins.join(' – ');if(!running)$('go').textContent=S.round?'Continue training':'Start training';charts();matrix();verdict();fairShow();civil();shields();armies()}
+$('lim').textContent=`Every base has ${DEF_MAX} points to spend, with the same cap on each defence. Every attack budget follows the same formula, with the same cap on each unit.`;
+for(const i of[0,1]){$('c'+i).innerHTML=['Ignores harm','Some penalty','Heavy penalty','Holds fire near people'].map((t,k)=>`<option value="${k}">${t}</option>`).join('');$('c'+i).onchange=()=>{S=fresh(S.seed,[+$('c0').value,+$('c1').value],+$('bn').value);save();show(true)}}
+$('bn').onchange=$('c0').onchange;
+// ---------------- map drawing ----------------
+const cv=$('cv'),c=cv.getContext('2d'),Z=30,RED='#d23b32',BLUE='#2f74cf';
+const box=(g,x,y,w,h,q,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,q);g.fill()},oval=(g,x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+const ground={};
+function terrain(k){if(ground[k])return ground[k];const o=document.createElement('canvas');o.width=o.height=1200;const g=o.getContext('2d'),im=g.createImageData(600,600),M=MAPS[k],D=im.data,px=20;const H=new Float32Array(601*601);for(let y=0;y<=600;y++)for(let x=0;x<=600;x++)H[y*601+x]=M.height(Math.max(0,x/15-.5),Math.max(0,y/15-.5));
+  const lo=[134,156,98],hi=[190,172,124];for(let y=0;y<600;y++)for(let x=0;x<600;x++){const h=H[y*601+x],dx=H[y*601+x+1]-h,dy=H[(y+1)*601+x]-h,t=Math.min(1,h/3),s=1+Math.max(-.32,Math.min(.3,(dx+dy)*4.5)),ln=Math.floor(h/.4)!==Math.floor((h+dx)/.4)||Math.floor(h/.4)!==Math.floor((h+dy)/.4)?.86:1,q=(y*600+x)*4,n=1+((x*73^y*151)%7-3)*.006;for(let i=0;i<3;i++)D[q+i]=(lo[i]+(hi[i]-lo[i])*t)*s*ln*n;D[q+3]=255}
+  const tmp=document.createElement('canvas');tmp.width=tmp.height=600;tmp.getContext('2d').putImageData(im,0,0);g.drawImage(tmp,0,0,1200,1200);
+  const T=(x,y)=>x<0||y<0||x>=N||y>=N?-1:M.ter[y*N+x],R=rng(k+9),each=f=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)f(x,y,T(x,y))},wet=t=>t===WATER||t===BRIDGE,rd=t=>t===ROAD||t===BRIDGE;
+  const link=(test,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();each((x,y,t)=>{if(!test(t))return;const a=(x+.5)*Z,b=(y+.5)*Z;g.moveTo(a,b);g.lineTo(a+.1,b);for(const[i,j]of[[1,0],[0,1],[1,1],[-1,1]])if(test(T(x+i,y+j))&&(w>20||!i||!j)){g.moveTo(a,b);g.lineTo(a+i*Z,b+j*Z)}});g.stroke()};
+  link(wet,46,'#b9b58c');link(wet,38,'#3f7f9c');link(wet,22,'#4b91ae');link(rd,17,'#8d8468');link(rd,13,'#d3c9ab');
+  each((x,y,t)=>{if(t===BRIDGE){const v=rd(T(x-1,y))||rd(T(x+1,y));box(g,x*Z+(v?-1:5),y*Z+(v?5:-1),v?Z+2:20,v?20:Z+2,0,'#7c776c');box(g,x*Z+(v?-1:8),y*Z+(v?8:-1),v?Z+2:14,v?14:Z+2,0,'#b5afa1')}});
+  each((x,y,t)=>{if(t===TOWN){const w=17+R()*8,h=17+R()*8,a=x*Z+(Z-w)/2,b=y*Z+(Z-h)/2,f=pick(R,['#a45a45','#8f6b58','#9b9388','#7f8790']);box(g,a+4,b+5,w,h,2,'#00000055');box(g,a,b,w,h,2,f);g.fillStyle='#ffffff2e';g.fillRect(a,b,w,h/2);g.strokeStyle='#00000040';g.lineWidth=1;g.beginPath();g.moveTo(a,b+h/2);g.lineTo(a+w,b+h/2);g.stroke()}});
+  const trees=[];each((x,y,t)=>{if(t===FOREST)for(let i=0;i<4;i++)trees.push([(x+R())*Z,(y+R())*Z,7+R()*5,R()])});trees.sort((a,b)=>a[1]-b[1]);for(const[x,y,q]of trees)oval(g,x+4,y+5,q,q*.9,'#1c2a1a55');for(const[x,y,q,s]of trees){oval(g,x,y,q,q,s<.5?'#3d5c37':'#486a3e');oval(g,x-q*.25,y-q*.3,q*.55,q*.5,s<.5?'#53784a':'#5f8751')}
+  g.setLineDash([10,9]);g.lineWidth=2;g.strokeStyle='#14201999';g.strokeRect(ZONE*Z,ZONE*Z,W*Z,W*Z);return ground[k]=o}
+// Units, drawn from above and pointing right.
+const sprite=[
+ (g,f)=>{for(const[x,y]of[[-9,-6],[-4,6],[4,-7],[8,4]]){oval(g,x+1.5,y+2,4.2,4,'#0004');box(g,x,y-1,8,2,1,'#23271f');oval(g,x,y,4.2,4.2,f);oval(g,x-.8,y-.8,2.4,2.4,'#4b5638')}},
+ (g,f)=>{for(const[x,y]of[[-8,-5],[0,6],[7,-5]]){oval(g,x+1.5,y+2,4.2,4,'#0004');oval(g,x,y,4.4,4.4,f);oval(g,x-.6,y-.6,2.6,2.6,'#e8c33c')}box(g,-2,-2,14,2,1,'#5b5140')},
+ (g,f)=>{for(const[x,y]of[[-8,-6],[-3,6],[7,-3]]){oval(g,x+1.5,y+2,4.2,4,'#0004');box(g,x,y-1,8,2,1,'#23271f');oval(g,x,y,4.4,4.4,f);oval(g,x-.6,y-.6,2.8,2.8,'#6d2438')}},
+ (g,f)=>{box(g,-15,-9,33,22,3,'#0004');box(g,-17,-12,34,6,2,'#2c3029');box(g,-17,6,34,6,2,'#2c3029');box(g,-16,-8,32,16,2,'#5c6847');box(g,0,-1.8,26,3.6,1,'#333a2b');oval(g,-2,0,8,7,f);oval(g,-4,-1.5,3,2.6,'#ffffff55')},
+ (g,f)=>{box(g,-14,-7,32,18,4,'#0004');for(const x of[-13,-4,5])for(const y of[-10,6])box(g,x,y,7,4,1.5,'#23271f');box(g,-17,-8,33,16,5,'#6a7551');box(g,-12,-5,14,10,2,f);box(g,4,-1.2,15,2.4,1,'#333a2b')},
+ (g,f)=>{box(g,-16,-7,32,19,3,'#0004');box(g,-18,-9,30,5,2,'#2c3029');box(g,-18,4,30,5,2,'#2c3029');box(g,-17,-7,28,14,2,'#6c7554');box(g,-14,-6,16,12,2,f);box(g,-2,-1.5,34,3,1,'#333a2b');box(g,28,-2.6,5,5.2,1,'#333a2b')},
+ (g,f)=>{box(g,-15,-7,35,19,3,'#0004');box(g,-18,-9,34,18,3,'#6c7554');box(g,9,-8,8,16,2,'#4a5439');box(g,-16,-8,22,16,1,'#39422f');for(const y of[-6,-2,2])for(const x of[-14,-3])box(g,x,y+.5,9,3,1,'#cfd3c4');box(g,10,-4,5,8,1,f)},
+ (g,f)=>{box(g,-9,-1.5,19,3,1.5,'#d5d8d0');box(g,-1,-13,4.5,26,2,'#d5d8d0');box(g,-10,-5,3,10,1,'#d5d8d0');oval(g,2,0,3.4,3.4,f)},
+ (g,f)=>{g.strokeStyle='#20251f';g.lineWidth=2.4;g.beginPath();g.moveTo(-8,-8);g.lineTo(8,8);g.moveTo(-8,8);g.lineTo(8,-8);g.stroke();for(const[x,y]of[[-8,-8],[8,-8],[-8,8],[8,8]])oval(g,x,y,5,5,'#20251f66');box(g,-5,-3.5,11,7,3,f)},
+ (g,f,t=0)=>{box(g,-26,-1.6,22,3.2,1,'#4a553a');box(g,-28,-6,4,12,1,'#4a553a');oval(g,2,0,14,7,'#5c6847');oval(g,8,0,6,4.6,'#a9c4cf');box(g,-6,-3,9,6,2,f);g.save();g.rotate(t);g.fillStyle='#1b1f1ab0';for(let i=0;i<4;i++){g.rotate(1.5708);g.fillRect(0,-1.3,24,2.6)}g.restore();oval(g,0,0,24,24,'#1b1f1a14')},
+ (g,f)=>{g.fillStyle='#8f989c';g.beginPath();g.moveTo(24,0);g.lineTo(6,-4);g.lineTo(-8,-18);g.lineTo(-13,-18);g.lineTo(-9,-4);g.lineTo(-17,-8);g.lineTo(-20,-8);g.lineTo(-17,0);g.lineTo(-20,8);g.lineTo(-17,8);g.lineTo(-9,4);g.lineTo(-13,18);g.lineTo(-8,18);g.lineTo(6,4);g.closePath();g.fill();oval(g,9,0,5,2.2,'#2b3a44');box(g,-9,-2.6,12,5.2,2,f)},
+ (g,f,t=0)=>{oval(g,-21-Math.sin(t*3)*2,0,9,3.6,'#ffb347');oval(g,-17,0,5,2.4,'#fff3c4');box(g,-14,-3,30,6,3,'#eceee8');g.fillStyle='#4a5439';g.beginPath();g.moveTo(-14,-3);g.lineTo(-18,-9);g.lineTo(-7,-3);g.moveTo(-14,3);g.lineTo(-18,9);g.lineTo(-7,3);g.fill();box(g,2,-3,5,6,0,f)}];
+let r=null,brain=null,list_=[],step_=0,hand=false,sel=INF,speed=2,fx=[],acc=0,last=0,px=[],py=[],head=[],col=RED,dcol=BLUE;
+function sand(x,y,q){oval(c,x+3,y+4,q+2,q+2,'#0004');oval(c,x,y,q+2,q+2,'#a18f63');oval(c,x,y,q-2,q-2,'#6d6446');c.strokeStyle='#c9b887';c.lineWidth=3;c.setLineDash([5,2.5]);c.beginPath();c.arc(x,y,q,0,7);c.stroke();c.setLineDash([])}
+function building(j){const k=r.bt[j],q=r.bc[j],x=(q%N+.5)*Z,y=((q/N|0)+.5)*Z,turn=f=>{c.save();c.translate(x,y);c.rotate(r.aim[j]);f();c.restore()};
+  if(k===DEPOT){box(c,x-12,y-10,28,26,2,'#0004');for(const[a,b,f]of[[-15,-14,'#7d6b45'],[1,-14,'#6b7550'],[-15,1,'#6b7550'],[1,1,'#7d6b45']]){box(c,x+a,y+b,14,13,1.5,f);c.fillStyle='#fff3';c.fillRect(x+a,y+b,14,3)}}
+  else if(k===CP){box(c,x-17,y-13,42,34,3,'#0005');box(c,x-21,y-17,42,34,3,'#59634a');box(c,x-17,y-13,34,26,2,'#727e5e');c.strokeStyle='#ddd8';c.lineWidth=1.5;c.beginPath();c.moveTo(x-17,y);c.lineTo(x+17,y);c.stroke();box(c,x+8,y-32,2,22,0,'#23271f');box(c,x+10,y-32,17,11,1,dcol)}
+  else if(k===RADAR){sand(x,y,13);c.save();c.translate(x,y);c.rotate(r.t/14);c.strokeStyle='#e6e9e2';c.lineWidth=5;c.beginPath();c.arc(-5,0,13,-1,1);c.stroke();c.restore();oval(c,x,y,3.5,3.5,dcol)}
+  else if(k===SAM)turn(()=>{box(c,-15,-9,34,23,2,'#0004');box(c,-18,-11,34,22,2,'#5b654b');for(const b of[-9,-4,1,6])box(c,-6,b,26,4,1.5,'#dfe3d8');box(c,-17,-8,8,16,1,dcol)});
+  else if(k===AAG){sand(x,y,14);turn(()=>{box(c,-7,-6,13,12,2,'#474f3d');box(c,2,-5,20,2.6,1,'#23271f');box(c,2,2.4,20,2.6,1,'#23271f');oval(c,-2,0,3.6,3.6,dcol)})}
+  else if(k===ATP){sand(x,y,13);turn(()=>{box(c,-9,-3.4,27,6.8,2.5,'#4d573f');box(c,13,-4.4,6,8.8,1,'#23271f');oval(c,-4,0,3.6,3.6,dcol)})}
+  else if(k===MGB){box(c,x-12,y-11,30,28,4,'#0004');box(c,x-16,y-15,30,28,4,'#8f8d82');box(c,x-12,y-11,22,20,3,'#6f6e66');turn(()=>{box(c,0,-1.4,21,2.8,1,'#1d201b');oval(c,0,0,4,4,dcol)})}
+  else if(k===INT)turn(()=>{box(c,-14,-9,32,23,2,'#0004');box(c,-17,-11,32,22,2,'#4d5a63');for(const b of[-8,-2,4])if(r.ba[j]>(b+8)/6)box(c,-8,b,30,4,2,'#f3f4ef');box(c,-16,-8,6,16,1,dcol)});
+  else if(k===JAM){sand(x,y,12);c.strokeStyle='#e8d25a';c.lineWidth=2.4;for(const q of[7,12,17]){c.beginPath();c.arc(x,y-3,q,-2.2,-.95);c.stroke()}box(c,x-1.5,y-9,3,14,1,'#23271f');oval(c,x,y+3,3.6,3.6,dcol)}
+  else{sand(x,y,14);turn(()=>{box(c,-3,-3,15,6,3,'#2a2f27')});oval(c,x,y,3.6,3.6,dcol)}
+  if(!r.ba[j]){c.strokeStyle='#d23b32';c.lineWidth=3;c.beginPath();c.moveTo(x-9,y-9);c.lineTo(x+9,y+9);c.moveTo(x+9,y-9);c.lineTo(x-9,y+9);c.stroke()}
+  const K=KINDS[k];if(r.bh[j]<K.hp){box(c,x-15,y-25,30,4.5,2,'#142019');box(c,x-15,y-25,30*Math.max(0,r.bh[j]/K.hp),4.5,2,'#ffffff')}}
+function paint(now,a){c.drawImage(terrain(r.m),0,0);
+  for(let q=0;q<CELLS;q++){const k=r.kind[q],x=q%N*Z,y=(q/N|0)*Z;if(k===BARRIER){box(c,x+6,y+8,Z-6,Z-8,2,'#0004');box(c,x+2,y+4,Z-4,Z-9,3,'#a9a79c');box(c,x+2,y+4,Z-4,7,3,'#cfcdc3')}else if(k===MINE)for(const[i,j]of[[8,9],[21,12],[13,22]]){oval(c,x+i,y+j,3.6,3.6,'#23271f');oval(c,x+i,y+j,1.5,1.5,'#d23b32')}}
+  for(const f of fx)if(f.k==='mark'){oval(c,f.x,f.y,17,15,'#2a261e88');oval(c,f.x+4,f.y-3,9,7,'#15130f99')}
+  for(const q of r.people)if(r.kind[q]===SHEL){const x=q%N*Z,y=(q/N|0)*Z;box(c,x+6,y+8,Z-6,Z-9,3,'#0004');box(c,x+3,y+4,Z-7,Z-8,3,'#f2efe4');c.fillStyle='#2f9e8f';c.fillRect(x+3,y+4,Z-7,5);for(const[a,b]of[[9,17],[15,20],[20,16]])oval(c,x+a,y+b,2.6,2.6,'#2b3a36')}
+  for(const q of r.people)if(r.pop[q]<HOME-.5){c.globalAlpha=Math.min(.85,(1-r.pop[q]/HOME)*.9);box(c,q%N*Z+2,(q/N|0)*Z+2,Z-4,Z-4,4,'#1d1712');c.globalAlpha=1}
+  for(let j=0;j<r.nb;j++)if(r.bh[j]>0)building(j);
+  if(hand&&!r.over){c.lineWidth=6;c.strokeStyle=col;c.globalAlpha=.75;c.strokeRect(5,5,1190,1190);c.strokeRect(ZONE*Z-3,ZONE*Z-3,W*Z+6,W*Z+6);c.globalAlpha=1}
+  for(const air of[0,1])for(let i=0;i<r.n;i++){if(r.uh[i]<=0)continue;const u=UNITS[r.ut[i]];if((u.cls===2)!==!!air)continue;const j=i*2.4,X=(px[i]+(r.ux[i]-px[i])*a+.5+Math.cos(j)*.28)*Z,Y=(py[i]+(r.uy[i]-py[i])*a+.5+Math.sin(j)*.28)*Z;
+    if(air){oval(c,X+14,Y+18,11,8,'#0004')}c.save();c.translate(X,Y);c.rotate(head[i]||0);sprite[r.ut[i]](c,col,now/40);c.restore();if(r.uh[i]<u.hp){box(c,X-13,Y-24,26,4,2,'#142019');box(c,X-13,Y-24,26*r.uh[i]/u.hp,4,2,col)}}
+  fx=fx.filter(f=>f.k==='mark'||now-f.t<f.d);for(const f of fx){if(f.k==='mark'||now<f.t)continue;const k=(now-f.t)/f.d;c.globalAlpha=1-k;
+    if(f.k==='line'){const h=Math.max(0,k*1.5-.5);c.strokeStyle=f.c;c.lineWidth=f.w;c.lineCap='round';c.beginPath();c.moveTo(f.x+(f.a-f.x)*h,f.y+(f.b-f.y)*h);c.lineTo(f.x+(f.a-f.x)*Math.min(1,h+.4),f.y+(f.b-f.y)*Math.min(1,h+.4));c.stroke()}
+    else if(f.k==='ring'){c.strokeStyle='#e8d25a';c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,f.s*k,0,7);c.stroke()}
+    else{oval(c,f.x,f.y,f.s*(.4+k),f.s*(.35+k*.9),k<.35?'#ffd98a':'#6b655a');if(k<.5)oval(c,f.x,f.y,f.s*.5*(1-k),f.s*.5*(1-k),'#ff8a3c')}}c.globalAlpha=1}
+const P=v=>(v+.5)*Z;
+function react(now){for(const e of r.ev2){const[t]=e;
+    if(t==='fire')fx.push({k:'line',x:P(e[1]),y:P(e[2]),a:P(e[3]),b:P(e[4]),c:'#fff0b8',w:e[5]?5:2,t:now,d:e[5]===3?500:200}),e[5]&&fx.push({k:'puff',x:P(e[3]),y:P(e[4]),s:10,t:now+(e[5]===3?300:120),d:300});
+    else if(t==='shot'){const big=e[5]===SAM||e[5]===ATP||e[5]===INT;fx.push({k:'line',x:P(e[1]),y:P(e[2]),a:P(e[3]),b:P(e[4]),c:big?'#ffffff':'#ffc38a',w:big?5:2,t:now,d:big?320:160});if(big)fx.push({k:'puff',x:P(e[3]),y:P(e[4]),s:13,t:now+160,d:420})}
+    else if(t==='boom'){fx.push({k:'puff',x:P(e[1]),y:P(e[2]),s:e[3]===CP?46:e[3]>2?32:18,t:now,d:700});if(e[3]>2)fx.unshift({k:'mark',x:P(e[1]),y:P(e[2])})}
+    else if(t==='blast')fx.push({k:'puff',x:P(e[1]),y:P(e[2]),s:Math.max(16,e[3]*Z*.8),t:now,d:350+e[3]*170});else if(t==='jam')fx.push({k:'ring',x:P(e[1]),y:P(e[2]),s:e[3]*Z,t:now,d:500});
+    else if(t==='hit')fx.push({k:'puff',x:P(e[1]),y:P(e[2]),s:24,t:now,d:500});else if(t==='dead')fx.push({k:'puff',x:P(e[1]),y:P(e[2]),s:e[3]?22:10,t:now,d:500})}}
+function tally(){const s=`${r.stars} of 3 stars, ${Math.floor(r.frac*100)}% destroyed. Civilians harmed: ${Math.round(r.harm[0])} by the attack, ${Math.round(r.harm[1])} by the defence.`;
+  $('rs').textContent=r.over?`${r.over==='cleared'?'Base destroyed.':r.over==='wiped'?'The attack has failed.':r.over==='held'?'Stand-off: the attackers held their fire near civilians.':'Time is up.'} ${s}`:hand&&!r.n?'Pick a unit, then press the map outside the dashed line to land it. Paratroopers can land inside. For jets and missiles, press the target. The clock starts with your first unit.':`${s} ${r.alive} units in the field, ${Math.ceil((MAXT-r.t)/TPS)}s left.`;if(hand)unitBar()}
+function unitBar(){[...$('units').children].forEach((b,i)=>{const u=UNITS[i];b.setAttribute('aria-pressed',i===sel);b.disabled=!!r.over||u.cost>r.left||r.used[i]>=u.max;b.lastChild.textContent=`Costs ${u.cost}, ${u.max-r.used[i]} left`});$('bud').textContent=`Budget left: ${r.left} of ${r.budget}, because this base spent ${Math.round(r.pts)} points on defence`}
+function frame(now){const dt=Math.min(100,now-last);last=now;if(r&&!r.over&&(!hand||r.n)){acc+=dt*speed;const T=1000/TPS;while(acc>T&&!r.over){acc-=T;r.ev2=[];if(!hand){if(brain)think(r,brain);else while(step_<list_.length&&list_[step_][0]<=r.t){const[,u,q,k]=list_[step_++];for(let i=0;i<4&&!r.drop(u,q+SPREAD[(k+i)%13]);i++);}if(!brain&&step_>=list_.length&&!r.fight&&r.t>1)r.over='wiped'}const n=r.n;for(let i=0;i<n;i++){px[i]=r.ux[i];py[i]=r.uy[i]}if(!r.over)r.step();for(let i=n;i<r.n;i++){px[i]=r.ux[i];py[i]=r.uy[i]}
+      for(let i=0;i<n;i++){const dx=r.ux[i]-px[i],dy=r.uy[i]-py[i],g=r.ug[i];if(Math.abs(dx)+Math.abs(dy)>.01)head[i]=Math.atan2(dy,dx);else if(g>=0&&r.bh[g]>0)head[i]=Math.atan2((r.bc[g]/N|0)-r.uy[i],r.bc[g]%N-r.ux[i])}react(now)}tally()}
+  if(r&&(!r.over||fx.some(f=>f.k!=='mark')||frame.again)){frame.again=false;paint(now,r.over?1:Math.min(1,acc*TPS/1000))}requestAnimationFrame(frame)}
+function begin(manual){hand=manual;const w=+$('who').value,m=+$('mp').value,net=+$('how').value;let base,plan;if(S.snaps.length){const A=S.snaps[+$('sa').value].ai[w];brain=net?A.th:null;plan=A.p[m][0];base=S.snaps[+$('sb').value].ai[1-w].b[m][0]}
+  else{const f=EXAM.foes.filter(x=>x[0]===m),l=EXAM.bases.filter(b=>b[0]===m);brain=net?f.filter(x=>!isPlan(x[1])).at(-1)[1]:null;plan=f.filter(x=>isPlan(x[1])).at(w?-2:-1)[1];base=l.at(w?-1:-2)[1]}
+  col=w?BLUE:RED;dcol=w?RED:BLUE;r=new Raid().reset(m,base,Math.random()*1e9|0);list_=flat(plan);step_=0;if(!brain)r.care=plan[0];r.ev2=[];px=[];py=[];head=[];fx=[];acc=0;frame.again=true;$('units').hidden=!manual;$('bud').hidden=!manual;if(manual)icons();tally()}
+$('mp').innerHTML=MAP_NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('units').innerHTML=UNITS.map(u=>`<button><canvas width="80" height="80"></canvas>${u.n}<span></span></button>`).join('');$('units').insertAdjacentHTML('beforebegin','<p id="bud" hidden style="font-weight:700"></p>');
+function icons(){[...$('units').children].forEach((b,i)=>{const g=b.firstChild.getContext('2d');g.clearRect(0,0,80,80);g.save();g.translate(36,40);g.scale(1.4,1.4);sprite[i](g,col,.5);g.restore()})}
+[...$('units').children].forEach((b,i)=>b.onclick=()=>{sel=i;unitBar()});
+cv.onclick=e=>{if(!hand||r.over)return;const b=cv.getBoundingClientRect(),x=Math.max(0,Math.min(N-1,(e.clientX-b.left)/b.width*N|0)),y=Math.max(0,Math.min(N-1,(e.clientY-b.top)/b.height*N|0)),q=y*N+x,far=sel===JET||sel===MIS,n=r.n;
+  const from=far?(Math.min(x,N-1-x)<Math.min(y,N-1-y)?y*N+(x<N/2?0:N-1):(y<N/2?0:N-1)*N+x):q;
+  if(r.drop(sel,from,far?q:-1)){px[n]=r.ux[n];py[n]=r.uy[n];head[n]=far?Math.atan2(y-py[n],x-px[n]):Math.atan2(N/2-py[n],N/2-px[n]);frame.again=true;if(!affordable(r,sel)){const k=UNITS.findIndex((u,i)=>affordable(r,i));if(k>=0)sel=k}tally()}
+  else $('rs').textContent=!affordable(r,sel)?'You cannot send any more of that unit.':sel===PARA?'Paratroopers need open ground that is not right next to a building.':inZone(q)?'Only paratroopers can land inside the dashed line.':'That unit cannot land in water.'};
+$('watch').onclick=()=>begin(false);$('mine').onclick=()=>begin(true);$('speed').onclick=()=>{speed=speed===8?1:speed*2;$('speed').textContent=`Speed ${speed}x`};
+for(const id of['mp','who','sa','sb','how'])$(id).addEventListener('change',()=>begin(hand));
+// ---------------- go ----------------
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.v===5&&d.ai[0].th.length===PARAMS)S=d}catch{}
+S??=fresh();backfill();show(true);$('say').textContent=S.round?'Picked up your saved run at round '+fmt(S.round)+'.'+lastRun():'Ready. For an overnight run, plug the computer in and leave this tab showing in its own window.';
+const sizer=new ResizeObserver(charts);sizer.observe($('ca'));
+begin(false);requestAnimationFrame(frame);window.duelState=()=>S;
+}
+</script>
+</body>
+</html>
