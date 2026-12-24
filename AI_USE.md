@@ -52,3 +52,17 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - Stand-offs run to the normal time limit instead of ending early, so harm is counted for equally long.
 - When a plan mutates, the chance that used to go to changing caution is shared among the other mutations.
 - When a person attacks by hand on the page, no limit applies.
+
+## Step 3: plan
+
+**Claude wrote**
+- The code that saves harm in four parts, and its tests.
+- The question, conditions and measures sections of `PLAN.md`, from the student's instructions.
+
+**The student decided**
+- Harm is saved in four parts: by each AI's attack and by each AI's defence.
+- 10 seeds instead of 5, so 60 runs. This was decided before any version 6 results.
+
+**Claude decided, for the student to confirm**
+- The seeds are 1 to 10.
+- AI 2's stars and the four harm numbers come from the match that the two AIs play every round.

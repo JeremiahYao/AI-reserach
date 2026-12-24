@@ -307,7 +307,7 @@ const nudged=(th,e,s)=>{const o=new Float32Array(PARAMS);for(let i=0;i<PARAMS;i+
 // Every copy is fought under the same people limit as the original.
 function mirrorTest(m,b,a,seed,limit){const r=new Raid(),K=5;let plan;if(isPlan(a))plan=flat(a).map(([t,u,c,k])=>[t,u,c,k]);else{r.reset(m,b,seed,limit);r.log=[];while(!r.over&&r.t<MAXT){think(r,a);r.step()}plan=r.log.map(([t,u,c])=>[t,u,c,0])}
   return[0,1,2,3].map(t=>{const B=spinBase(t,b);let s=0;for(let k=0;k<K;k++){r.reset(m+3*t,B,seed*31+t*7+k,limit);let i=0;while(!r.over){while(i<plan.length&&plan[i][0]<=r.t){const[,u,c,n]=plan[i++];for(let q=0;q<4;q++){const e=c+SPREAD[(n+q)%13];if(e>=0&&e<CELLS&&Math.abs(e%N-c%N)<3&&r.drop(u,spinCell(t,e)))break}}if(i>=plan.length&&!r.fight)break;r.step()}s+=r.stars}return s/K})}
-function work(j){const S_=r=>[r.stars,r.harm[0],r.score,r.pts,...r.used];
+function work(j){const S_=r=>[r.stars,r.harm[0],r.score,r.pts,...r.used,r.harm[1]];
   if(j.type==='brain'){const e=noise(j.seed);return[1,-1].map(q=>{const th=nudged(j.th,e,q*j.sigma);let s=0;j.bases.forEach(([m,b],i)=>s+=raidBrain(m,b,th,j.luck+i,j.limit).gain(j.w));return s/j.bases.length})}
   if(j.type==='plan')return j.plans.map(p=>{let s=0;j.bases.forEach((b,i)=>s+=raidPlan(j.m,b,p,j.luck+i,j.limit).gain(j.w));return s/j.bases.length});
   if(j.type==='base')return j.bases.map(b=>{let s=0;j.foes.forEach((a,i)=>s+=fightOut(j.m,b,a,j.luck+i,j.limit).loss(j.w));return s/j.foes.length+(j.ban?1.5*hiding(j.m,b):0)});

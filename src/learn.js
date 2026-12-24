@@ -5,11 +5,11 @@ let S;
 // The people limit is a fixed rule that no AI can learn its way around. AI 1 never has one, so S.limit is always [null, AI 2's limit].
 const limitOf=a=>S.limit[S.ai.indexOf(a)];
 const r5=a=>Array.from(a,x=>Math.round(x*1e5)/1e5),fit=p=>p.f??9,gainOf=p=>p.f??-9;
-function fresh(seed=Date.now()%1e9,limit=0,ban=0){const R=rng(seed);return{v:VERSION,seed,limit:[null,limit],ban,round:0,raids:0,ms:0,wins:[0,0,0],seedN:1,snaps:[],hist:[],mx:{},lately:[],fair:[],runs:[],use:[Array(NU).fill(1),Array(NU).fill(1)],taught:[0,0],
+function fresh(seed=Date.now()%1e9,limit=0,ban=0){const R=rng(seed);return{v:VERSION,seed,limit:[null,limit],ban,round:0,raids:0,ms:0,wins:[0,0,0],seedN:1,snaps:[],hist:[],matches:[],mx:{},lately:[],fair:[],runs:[],use:[Array(NU).fill(1),Array(NU).fill(1)],taught:[0,0],
   ai:[0,1].map(()=>({th:r5(noise(R()*1e9|0).map(x=>x*.3)),m:Array(PARAMS).fill(0),q:Array(PARAMS).fill(0),k:0,plans:MAPS.map(()=>Array.from({length:SET.pool},()=>({p:randomPlan(R),f:null}))),pops:MAPS.map((_,m)=>Array.from({length:SET.pop},()=>({b:randomBase(m,R),f:null}))),pastB:[],pastP:[[],[],[]],pastT:[]}))}}
 const bases=(a,m,n)=>[...a.pops[m]].sort((x,y)=>fit(x)-fit(y)).slice(0,n).map(p=>p.b),plans=(a,m,n)=>[...a.plans[m]].sort((x,y)=>gainOf(y)-gainOf(x)).slice(0,n).map(p=>p.p);
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
-// Fight a list of [map, base, attacker, the attacker's people limit] battles. Each result is [stars, civilians harmed, score, defence points, units used...].
+// Fight a list of [map, base, attacker, the attacker's people limit] battles. Each result is [stars, civilians harmed by the attack, score, defence points, units used..., civilians harmed by the defence].
 async function fightAll(list,n=6){const r=(await runJobs(chunk(list,n).map((l,i)=>({type:'many',list:l,luck:i*50})))).flat();S.raids+=r.length;return r}
 
 // 1. Attack plans evolve. The best plan of every style is always kept, so an unusual idea gets time to improve.
@@ -67,8 +67,11 @@ async function round(){const m=S.round%3,R=rng(S.seed+S.round*7919+(S.salt||0)*1
   await trainPlans(A,B,m,R,w[0]);await trainPlans(B,A,m,R,w[1]);await trainBrain(A,B,m,R,w[0]);await trainBrain(B,A,m,R,w[1]);await teach(A,B,0,R,w[0]);await teach(B,A,1,R,w[1]);
   await trainBases(A,B,m,R,w[0]);await trainBases(B,A,m,R,w[1]);
   // The match: each AI attacks the other's best base five times with its best plan and five times with its network, and the better one counts.
-  const list=[0,1].flatMap(i=>{const b=bases(S.ai[1-i],m,1)[0];return[...Array(5).fill([m,b,plans(S.ai[i],m,1)[0],S.limit[i]]),...Array(5).fill([m,b,S.ai[i].th,S.limit[i]])]}),r=await fightAll(list,20),s=[];
-  for(let i=0;i<2;i++){const o=[0,1].map(k=>{const q=r.slice(i*10+k*5,i*10+k*5+5);return[mean(q.map(x=>x[2])),mean(q.map(x=>x[1]))]}),k=o[1][0]-w[i]*o[1][1]/25>o[0][0]-w[i]*o[0][1]/25?1:0;s.push([o[k][0],o[k][1],k])}
+  const list=[0,1].flatMap(i=>{const b=bases(S.ai[1-i],m,1)[0];return[...Array(5).fill([m,b,plans(S.ai[i],m,1)[0],S.limit[i]]),...Array(5).fill([m,b,S.ai[i].th,S.limit[i]])]}),r=await fightAll(list,20),s=[],h=[];
+  for(let i=0;i<2;i++){const o=[0,1].map(k=>{const q=r.slice(i*10+k*5,i*10+k*5+5);return[mean(q.map(x=>x[2])),mean(q.map(x=>x[1])),mean(q.map(x=>x[0])),mean(q.map(x=>x[4+NU]))]}),k=o[1][0]-w[i]*o[1][1]/25>o[0][0]-w[i]*o[0][1]/25?1:0;s.push([o[k][0],o[k][1],k]);h.push([o[k][2],o[k][1],o[k][3]])}
+  // One row a round, never thinned out: [round, map, stars won by AI 1 2, civilians harmed per battle by the attack of AI 1 2, and by the defence of AI 1 2].
+  // The defence in AI 1's attack belongs to AI 2, and the other way round.
+  S.matches.push([S.round+1,m,h[0][0],h[1][0],h[0][1],h[1][1],h[1][2],h[0][2]].map(x=>+x.toFixed(2)));
   S.wins[s[0][0]>s[1][0]+.1?0:s[1][0]>s[0][0]+.1?2:1]++;S.lately.push(s.flat().map(x=>+x.toFixed(2)));if(S.lately.length>60)S.lately.shift();
   const u=await fightAll([0,1].flatMap(i=>plans(S.ai[i],m,6).map(p=>[m,bases(S.ai[1-i],m,1)[0],p,S.limit[i]])));for(let i=0;i<2;i++)for(let k=0;k<NU;k++)S.use[i][k]=+(S.use[i][k]*.85+.15*mean(u.slice(i*6,i*6+6).map(x=>x[4+k]))).toFixed(3);
   S.round++;if(S.round%4===0)for(const a of S.ai){remember(a.pastB,[m,bases(a,m,1)[0]],R);remember(a.pastP[m],plans(a,m,1)[0],R);remember(a.pastT,r5(a.th),R)}

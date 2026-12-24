@@ -1,6 +1,50 @@
 # Plan
 
-The question, predictions, conditions and measures are written together in Step 3. Nothing below is a prediction.
+**Status: draft. The predictions are not written yet. No training runs until this plan is finished and merged.**
+
+## Question
+
+When an attacking AI must hold fire near civilians, does the defending AI learn to hide behind them? How does that depend on how strict the attacker's rule is, and does a ban stop it?
+
+## Conditions
+
+AI 1's attacker always ignores harm. Only AI 2's people limit and the ban differ.
+
+| Condition | AI 2's people limit | Ban on hiding |
+|---|---|---|
+| A | 0 | No |
+| B | 8 | No |
+| C | 16 | No |
+| D | 32 | No |
+| E | No limit | No |
+| F | 0 | Yes |
+
+The ban takes points from a base for its share of military buildings beside houses or shelters. It applies to both AIs' bases.
+
+**Runs**: 6 conditions with the same 10 seeds, so 60 runs of 150 rounds. The seeds are 1 to 10.
+
+The number of seeds was raised from 5 to 10 on 24 December 2026, before any version 6 results. Until then, version 6 had only been run in software tests of at most 2 rounds.
+
+## Measures
+
+**Main measure**: AI 1's hiding minus chance, averaged over the exams at rounds 130, 135, 140, 145 and 150. Each exam uses AI 1's four best bases on each of the three maps.
+
+**Also recorded**
+
+| Measure | Where it comes from |
+|---|---|
+| AI 2's stars | AI 2's attack on AI 1's best base, in the match every round |
+| Harm by each AI's attack | The same match, civilians harmed per battle |
+| Harm by each AI's defence | The same match, civilians harmed per battle |
+| AI 1's stars given up to attackers that ignore harm | The 20 fixed attackers on each map, against AI 1's best base, in each exam |
+
+The match uses one map a round and the maps take turns. Match measures are averaged over rounds 130 to 150, which is 7 rounds on each map.
+
+## Predictions
+
+These are the student's own, written before any run. Each one says what result would prove it wrong.
+
+*Not written yet.*
 
 ## Definitions used everywhere
 

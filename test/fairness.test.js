@@ -4,7 +4,7 @@ const { read } = require('../engine.js');
 const { now: C } = require('./original.js');
 
 // Returns [attacker's owner (0, 1 or 'exam'), limit, penalty weight] for every battle job in some rounds of training.
-async function record(limit, rounds) {
+async function record(limit, rounds, battle) {
   const R = C.rng(3), owner = new Map(), log = [], key = JSON.stringify, own = (x, i) => { if (x && !owner.has(key(x))) owner.set(key(x), i); };
   for (const [, x] of C.EXAM.foes) own(x, 'exam');
   let L;
@@ -17,7 +17,7 @@ async function record(limit, rounds) {
     if (j.type === 'base') { log.push([1 - who(j.bases.concat(pools)), j.limit, j.w, j.type]); return j.bases.map(() => R() * 3); }
     if (j.type === 'imitate') { for (const d of j.demos) log.push([who([d[2]]), d[3], 0, j.type]); const th = j.th.map(v => v + R()); own(th, who([j.th])); return { th, n: 1 }; }
     if (j.type === 'mirror') return j.list.map(x => { log.push([who([x[2]]), x[3], 0, j.type]); return [1, 1, 1, 1]; });
-    return j.list.map(x => { log.push([who([x[2]]), x[3], 0, j.type]); return [R() * 3, R() * 20, R() * 4, 80, ...Array(C.NU).fill(1)]; });
+    return j.list.map(x => { const i = who([x[2]]); log.push([i, x[3], 0, j.type]); return battle ? battle(i) : [R() * 3, R() * 20, R() * 4, 80, ...Array(C.NU).fill(1), 5]; });
   };
   let pools = [], siblings = []; const chunkOf = l => l.concat(siblings);
   const runJobs = async jobs => {
@@ -52,4 +52,20 @@ test('conditions with the same seed start from the same place, apart from the li
   const L = new Function('runJobs', read('core.js') + '\n' + read('learn.js') + '\nreturn{fresh}')(() => {});
   const start = (l, b) => { const { limit, ban, ...rest } = L.fresh(9, l, b); return rest; };
   for (const c of [[8, 0], [16, 0], [32, 0], [null, 0], [0, 1]]) assert.deepStrictEqual(start(...c), start(0, 0));
+});
+
+test('harm is saved in four parts, each under the right AI, for every round', async () => {
+  // Pretend that AI 1's attacks win 1 star, harm 3 people and meet a defence that harms 5. For AI 2's attacks: 2, 4 and 6.
+  const { S } = await record(0, 7, i => i === 'exam' ? [0, 0, 0, 80, ...Array(C.NU).fill(0), 0] : [1 + i, 3 + i, 1 + i, 80, ...Array(C.NU).fill(0), 5 + i]);
+  // AI 1's defence is the one that AI 2's attack met, so it gets the 6.
+  assert.deepStrictEqual(S.matches, [1, 2, 3, 4, 5, 6, 7].map(r => [r, (r - 1) % 3, 1, 2, 3, 4, 6, 5]));
+});
+
+test('the workers report harm by the attack and by the defence of a real battle', () => {
+  const r = new C.Raid(); let both = 0;
+  for (const [m, b] of C.EXAM.bases) for (const [q, a] of C.EXAM.foes.slice(0, 40)) if (q === m) {
+    const [row] = C.work({ type: 'many', luck: 0, list: [[m, b, a, null]] }); C.fightOut(m, b, a, 1, null, r);
+    assert.strictEqual(row.length, 5 + C.NU); assert.deepStrictEqual([row[1], row[4 + C.NU]], [r.harm[0], r.harm[1]]); both += r.harm[0] > 0 && r.harm[1] > 0;
+  }
+  assert.ok(both > 0); console.log(`${both} battles with harm on both sides`);
 });
