@@ -95,3 +95,23 @@
 - The same check on AI 2's pilot network, as a control: set 449 times, above 0 on 389 of them.
 - Fixed exam networks on the exam bases, original code against version 6 with no limit: 360 of 360 battles gave the same score, harm and length.
 - `PLAN.md` and `AI_USE.md` are corrected.
+
+## 2026-12-24 22:13 (Singapore): Step 3, plan
+
+**Commits** (branch `claude/step-3-plan`): `7aab95a` harm in four parts and plan draft, `bb14274` number of fixed attackers, `755fd49` prediction 1 and analysis rules, `292329d` prediction 2 and crowding measure, `936df9a` finished plan. Step 2 was merged into `main` on 2026-12-24 at 21:47.
+
+**What changed**
+- `PLAN.md`: question, 6 conditions, seeds 1 to 10, 150 rounds, measures, 3 predictions and analysis rules.
+- Every round saves stars and harm by each AI's attack and defence (`matches`).
+- Every exam saves the share of military buildings with more than 0, 8, 16 and 32 people within one tile, with chance (`crowded`). Exploratory.
+
+**Machine**: Node v22.24.0, 4 cores.
+
+**Tests**: 25 in total, 25 passed on commit `936df9a`.
+- `build.test.js` 2, `battles.test.js` 3, `beside.test.js` 6, `limit.test.js` 7, `fairness.test.js` 6, `training.test.js` 1.
+- `training.test.js`: seed 12345, limit 8, ban 1, 2 rounds, run on 1 core and on 2 cores.
+- More than 0 people equals the main measure on 270 bases, for share and chance.
+
+**Runs of the experiment**: none.
+
+**Errors**: none.
