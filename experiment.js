@@ -26,27 +26,38 @@ function measures(S, rounds) {
   return out;
 }
 
-// What happened to one planned run. Nothing is trusted unless its settings are the planned ones.
-function look(dir, run) {
-  const at = f => path.join(dir, run.name, f), json = f => { try { return JSON.parse(fs.readFileSync(at(f), 'utf8')); } catch { return null; } };
-  const r = json('run.record.json'), S = json('run.json');
-  if (!r) return { ...run, status: 'missing', done: 0, r: {} };
-  const limit = run.limit === 'none' ? null : Number(run.limit);
+const json = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+const limitOf = run => run.limit === 'none' ? null : Number(run.limit);
+// Every record file below a folder, however deep. The run's data is next to its record, under the same name.
+function records(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { recursive: true }).map(String).filter(f => f.endsWith('.record.json')).sort()
+    .map(f => ({ file: f, r: json(path.join(dir, f)) || {}, data: path.join(dir, f.replace(/\.record\.json$/, '.json')) }));
+}
+// Which planned run a record belongs to is decided by the settings inside it, never by its folder.
+const belongs = (r, run) => r.seed === run.seed && r.limit === limitOf(run) && r.ban === run.ban && r.rounds === run.rounds;
+
+// What happened to one planned run. Two records for the same run count as a problem, because nothing says which one is right.
+function look(found, run) {
+  const mine = found.filter(x => belongs(x.r, run));
+  if (!mine.length) return { ...run, status: 'missing', done: 0, r: {} };
+  if (mine.length > 1) return { ...run, status: 'claimed twice', done: 0, r: { error: mine.map(x => x.file).join(' and ') } };
+  const { r, data } = mine[0], S = json(data);
   let status = r.status === 'running' ? 'cut off' : r.status;   // the job was cancelled or the machine was lost
-  if (r.seed !== run.seed || r.limit !== limit || r.ban !== run.ban || r.rounds !== run.rounds) status = 'wrong settings';
-  if (status === 'finished' && !(S && S.round === run.rounds && S.seed === run.seed && S.limit[0] === null && S.limit[1] === limit && S.ban === run.ban)) status = 'damaged file';
+  if (status === 'finished' && !(S && S.round === run.rounds && S.seed === run.seed && S.limit[0] === null && S.limit[1] === limitOf(run) && S.ban === run.ban)) status = 'damaged file';
   return { ...run, status, done: r.done, r, values: status === 'finished' ? measures(S, run.rounds) : null };
 }
 
 const singapore = d => new Date(d).toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16);
-function combine(mode, dir, root = __dirname) {
-  const test = mode === 'test', all = list(mode).map(r => look(dir, r)), bad = all.filter(r => r.status !== 'finished');
+function combine(mode, dir, root = process.cwd()) {
+  const test = mode === 'test', planned = list(mode), found = records(dir), all = planned.map(r => look(found, r)), bad = all.filter(r => r.status !== 'finished');
+  const strangers = found.filter(x => !planned.some(run => belongs(x.r, run))).map(x => x.file);
   const names = Object.keys(measures({ hist: [Array(17).fill(0)], crowded: [Array(17).fill(0)], matches: [Array(8).fill(0)] }, 0));
   const csv = [['kind', 'condition', 'seed', 'people_limit', 'ban', 'status', 'rounds_done', ...names, 'fingerprint'],
     ...all.map(r => [test ? 'TEST' : 'real', r.condition, r.seed, r.limit, r.ban, r.status, r.done, ...names.map(n => r.values ? r.values[n] : ''), r.r.fingerprint || ''])].map(l => l.join(',')).join('\n') + '\n';
   const out = path.join(root, 'results'); fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'results.csv'), csv);
-  const problems = bad.length ? bad.map(r => `- ${r.condition}, seed ${r.seed}: ${r.status} after ${r.done} of ${r.rounds} rounds`).join('\n') : 'None.';
+  const problems = [...bad.map(r => `- ${r.condition}, seed ${r.seed}: ${r.status} after ${r.done} of ${r.rounds} rounds`), ...strangers.map(f => `- ${f}: does not match any planned run`)].join('\n') || 'None.';
   fs.writeFileSync(path.join(out, 'missing-or-failed.md'), `# Missing or failed runs\n\n${problems}\n`);
   const E = process.env, link = E.GITHUB_RUN_ID ? `${E.GITHUB_SERVER_URL}/${E.GITHUB_REPOSITORY}/actions/runs/${E.GITHUB_RUN_ID}` : 'not run on GitHub';
   const clean = s => String(s ?? '').replace(/[|\r\n]+/g, ' ');
@@ -58,13 +69,16 @@ function combine(mode, dir, root = __dirname) {
     `\n\n**Missing or failed runs**\n\n${problems}\n`;
   fs.appendFileSync(path.join(root, 'RUNLOG.md'), entry);
   if (E.GITHUB_STEP_SUMMARY) fs.appendFileSync(E.GITHUB_STEP_SUMMARY, entry);
-  return { all, bad };
+  return { all, bad, strangers };
 }
 module.exports = { list, measures, combine, CONDITIONS, SEEDS, ROUNDS };
 
 if (require.main === module) {
   const [, , what, mode, dir] = process.argv;
   if (what === 'list') console.log(JSON.stringify({ include: list(mode) }));
-  else if (what === 'combine') { const { all, bad } = combine(mode, dir); console.log(`${all.length} planned, ${bad.length} missing or failed`); }
+  else if (what === 'combine') {
+    const { all, bad, strangers } = combine(mode, dir), wrong = bad.length + strangers.length; console.log(`${all.length} planned, ${bad.length} missing or failed, ${strangers.length} files that match no run`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `wrong=${wrong}\n`);   // the workflow turns red on this after pushing
+  }
   else throw new Error('Use list or combine');
 }

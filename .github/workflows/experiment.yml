@@ -106,17 +106,26 @@ jobs:
         with:
           path: ${{ runner.temp }}/artifacts
       - name: Combine and push
+        id: combine
         env:
           MODE: ${{ needs.plan.outputs.mode }}
           FROM: ${{ runner.temp }}/artifacts
         run: |
           branch=results/v6
           if [ "$MODE" != full ]; then branch=results/v6-test; fi
+          # Use the script from the commit that was run, not an older copy on the results branch.
+          cp experiment.js "$RUNNER_TEMP/experiment.js"
           # Add to earlier entries when a failed run was repeated. Otherwise start from the commit that was run.
           if git rev-parse -q --verify "origin/$branch" > /dev/null; then git switch -c out "origin/$branch"; else git switch -c out; fi
-          node experiment.js combine "$MODE" "$FROM"
+          node "$RUNNER_TEMP/experiment.js" combine "$MODE" "$FROM"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add results RUNLOG.md
           if [ "$MODE" = full ]; then git commit -m "Results of the 60 runs"; else git commit -m "TEST of the workflow, not part of the experiment"; fi
           git push origin "HEAD:refs/heads/$branch"
+      - name: Turn red if any run is missing or failed
+        if: always()
+        env:
+          WRONG: ${{ steps.combine.outputs.wrong }}
+        run: |
+          if [ "$WRONG" != 0 ]; then echo "::error::Problems found: ${WRONG:-the final step did not finish}. See results/missing-or-failed.md on the results branch."; exit 1; fi

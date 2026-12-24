@@ -88,3 +88,5 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - A branch called `run/test...` starts the 5-round test and `run/v6...` starts the 60 runs. Any other `run/` name starts nothing.
 - The test run uses seed 999 and its results go to the branch `results/v6-test`.
 - A run stops by itself after 5 hours and 15 minutes.
+- Two files claiming to be the same run count as a problem, and neither is used.
+- A run file whose settings match no planned run also turns the final job red.
