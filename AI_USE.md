@@ -46,9 +46,9 @@ Claude wrote the original game from my ideas, I ran the pilot.
 
 **The student found**
 - AI 1 still had caution in 32 of its 72 pilot plans, and AI 2 had two rules at once.
+- Claude had wrongly said that the 18 fixed exam networks had learned caution. The student had them checked, and all their caution weights are 0. Claude confirmed this and corrected `PLAN.md`.
 
-**Claude decided, for the student to confirm**
+**Claude decided, and the student approved**
 - Stand-offs run to the normal time limit instead of ending early, so harm is counted for equally long.
-- The caution learned by the fixed exam networks is removed too.
 - When a plan mutates, the chance that used to go to changing caution is shared among the other mutations.
 - When a person attacks by hand on the page, no limit applies.

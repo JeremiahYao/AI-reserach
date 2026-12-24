@@ -40,7 +40,7 @@ Every run saves its version as `v`, and `run.js` puts it in the file name. The o
 3. **Area weapons.** Version 5 weighed harm against damage. Version 6 has a firm limit on the people inside the blast.
 4. **Scoring.** In version 5, AI 2 also lost points for harm. In version 6, nobody does.
 5. **Training.** Plans and networks no longer contain caution, so the same seed starts from different attackers.
-6. **Fixed exam attackers.** The networks among them had learned caution. It is removed, so they now ignore harm.
+6. **Fixed exam attackers: no change.** Their caution was always 0, so they ignored harm in version 5 too. Only the unused caution numbers were taken out, and they fight exactly as before.
 7. **Battle length.** Version 5 could end a stand-off early, which left out later harm by the defence. In version 6 a stand-off runs to the normal time limit.
 
 The pilot is still useful for forming a hypothesis, but its numbers must not go in the same chart or table as version 6 results.

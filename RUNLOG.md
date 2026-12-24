@@ -86,3 +86,12 @@
 **Trial run of the runner** (output not kept in the repository): seed 1, limit none, ban 0, 1 round, 1 core, 58 s with a test running at the same time.
 
 **Errors**: none apart from the test failures above.
+
+## 2026-12-24 21:29 (Singapore): correction to the Step 2 entry
+
+- The Step 2 entry says "Caution is removed from the fixed exam attackers." The 18 fixed exam networks had no caution to remove. Only unused numbers, all 0, were taken out.
+- Checked in the original page: 0 of the 162 caution values in the 18 networks are above or below 0. The 36 fixed exam plans also have caution 0.
+- Caution used by the 18 networks in battles on the exam bases, original code: set 3,449 times, above 0 on 0 of them.
+- The same check on AI 2's pilot network, as a control: set 449 times, above 0 on 389 of them.
+- Fixed exam networks on the exam bases, original code against version 6 with no limit: 360 of 360 battles gave the same score, harm and length.
+- `PLAN.md` and `AI_USE.md` are corrected.
