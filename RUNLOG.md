@@ -115,3 +115,23 @@
 **Runs of the experiment**: none.
 
 **Errors**: none.
+
+## 2026-12-24 22:24 (Singapore): Step 4, workflow written, 5-round test failed, 60 runs NOT started
+
+**Commits**: plan merged into `main` as `98be5ee` (pull request 3). Workflow in `f8b6a24`, branch `claude/step-4-actions`, not merged.
+
+**What changed**
+- Added `.github/workflows/experiment.yml`, `experiment.js` and `test/experiment.test.js`.
+- `run.js` saves progress after every round, can stop at a time limit, and writes a record of each run.
+
+**Tests**: 29 in total, 29 passed on commit `f8b6a24` (Node v22.24.0, 4 cores). `training.test.js` used seed 12345, limit 8, ban 1, 2 rounds.
+
+**TEST run on this machine, not part of the experiment**: seed 999, limit 0, ban 0, 5 rounds, 4 cores. Finished in 1.5 minutes, fingerprint `da4ef08e885307a2`.
+
+**TEST run on GitHub Actions, not part of the experiment**: branch `run/test-1`, commit `f8b6a24`, seed 999, limit 0, ban 0, 5 rounds, https://github.com/JeremiahYao/AI-reserach/actions/runs/51603487251
+- Started 2026-12-24 22:20. GitHub marked all three jobs as successful. The training job took 1 minute 47 seconds and uploaded 105,418 bytes.
+- The final job ran and pushed to `results/v6-test`, but listed the run as missing. `results.csv` there has no values for it.
+
+**Error**: with one artifact, `actions/download-artifact@v8` puts the files straight into the download folder. With several, it makes a folder for each. `experiment.js` looks only in a folder named after the run, so it found nothing. The made-up files in `test/experiment.test.js` were always in named folders, so the test did not catch this.
+
+**The 60 runs were not started**, because the 5-round test did not work from start to finish. The error is not fixed yet. The branch `results/v6` does not exist.
