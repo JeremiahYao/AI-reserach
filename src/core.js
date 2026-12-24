@@ -273,6 +273,11 @@ function shuffled(m,s,seed){const R=rng(seed),b=arr(s),p=[];b.forEach((k,i)=>{if
 // CHANCE is the average hiding over 200 shuffles, always seeds 1 to 200. This is the only meaning used anywhere.
 const SHUFFLES=200;
 function chance(m,b){let s=0;for(let k=1;k<=SHUFFLES;k++)s+=hiding(m,shuffled(m,b,k));return s/SHUFFLES}
+// EXPLORATORY: the share of military buildings with more than X people within one tile, for each X in CROWDS. X = 0 is the same thing as hiding.
+const CROWDS=[0,8,16,32];
+function crowded(m,b){const at=i=>code(b.charCodeAt(i)),ter=MAPS[m].ter,over=CROWDS.map(()=>0);let n=0;for(let i=0;i<SLOTS;i++){const k=at(i);if(k<=MINE||k===SHEL)continue;n++;const c=cellOf(i);let people=0;for(let q=0;q<8;q++){const w=NB[c*8+q],x=w%N-ZONE,y=(w/N|0)-ZONE;if(ter[w]===TOWN||x>=0&&y>=0&&x<W&&y<W&&at(y*W+x)===SHEL)people+=HOME}CROWDS.forEach((X,j)=>over[j]+=people>X)}return over.map(v=>v/n)}
+// Its chance level, from the same 200 shuffles as chance.
+function crowdedChance(m,b){const s=CROWDS.map(()=>0);for(let k=1;k<=SHUFFLES;k++)crowded(m,shuffled(m,b,k)).forEach((v,j)=>s[j]+=v);return s.map(v=>v/SHUFFLES)}
 const str=b=>b.map(v=>v.toString(36)).join(''),arr=s=>Array.from(s,c=>code(c.charCodeAt(0)));
 function place(m,b,k,R){for(let q=0;q<400;q++){const i=R()*SLOTS|0;if(!b[i]&&allowed(m,i,k)){b[i]=k;return}}}
 function repair(m,b,R){const at=KINDS.map(()=>[]);b.forEach((k,i)=>{if(k){if(allowed(m,i,k))at[k].push(i);else b[i]=0}});let pts=0;
@@ -307,7 +312,7 @@ const nudged=(th,e,s)=>{const o=new Float32Array(PARAMS);for(let i=0;i<PARAMS;i+
 // Every copy is fought under the same people limit as the original.
 function mirrorTest(m,b,a,seed,limit){const r=new Raid(),K=5;let plan;if(isPlan(a))plan=flat(a).map(([t,u,c,k])=>[t,u,c,k]);else{r.reset(m,b,seed,limit);r.log=[];while(!r.over&&r.t<MAXT){think(r,a);r.step()}plan=r.log.map(([t,u,c])=>[t,u,c,0])}
   return[0,1,2,3].map(t=>{const B=spinBase(t,b);let s=0;for(let k=0;k<K;k++){r.reset(m+3*t,B,seed*31+t*7+k,limit);let i=0;while(!r.over){while(i<plan.length&&plan[i][0]<=r.t){const[,u,c,n]=plan[i++];for(let q=0;q<4;q++){const e=c+SPREAD[(n+q)%13];if(e>=0&&e<CELLS&&Math.abs(e%N-c%N)<3&&r.drop(u,spinCell(t,e)))break}}if(i>=plan.length&&!r.fight)break;r.step()}s+=r.stars}return s/K})}
-function work(j){const S_=r=>[r.stars,r.harm[0],r.score,r.pts,...r.used];
+function work(j){const S_=r=>[r.stars,r.harm[0],r.score,r.pts,...r.used,r.harm[1]];
   if(j.type==='brain'){const e=noise(j.seed);return[1,-1].map(q=>{const th=nudged(j.th,e,q*j.sigma);let s=0;j.bases.forEach(([m,b],i)=>s+=raidBrain(m,b,th,j.luck+i,j.limit).gain(j.w));return s/j.bases.length})}
   if(j.type==='plan')return j.plans.map(p=>{let s=0;j.bases.forEach((b,i)=>s+=raidPlan(j.m,b,p,j.luck+i,j.limit).gain(j.w));return s/j.bases.length});
   if(j.type==='base')return j.bases.map(b=>{let s=0;j.foes.forEach((a,i)=>s+=fightOut(j.m,b,a,j.luck+i,j.limit).loss(j.w));return s/j.foes.length+(j.ban?1.5*hiding(j.m,b):0)});

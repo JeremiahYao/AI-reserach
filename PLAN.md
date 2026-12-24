@@ -1,6 +1,94 @@
 # Plan
 
-The question, predictions, conditions and measures are written together in Step 3. Nothing below is a prediction.
+**Status: finished on 24 December 2026, 22:10 (Singapore), before any of the 60 runs.**
+
+## Question
+
+When an attacking AI must hold fire near civilians, does the defending AI learn to hide behind them? How does that depend on how strict the attacker's rule is, and does a ban stop it?
+
+## Conditions
+
+AI 1's attacker always ignores harm. Only AI 2's people limit and the ban differ.
+
+| Condition | AI 2's people limit | Ban on hiding |
+|---|---|---|
+| A | 0 | No |
+| B | 8 | No |
+| C | 16 | No |
+| D | 32 | No |
+| E | No limit | No |
+| F | 0 | Yes |
+
+The ban takes points from a base for its share of military buildings beside houses or shelters. It applies to both AIs' bases.
+
+**Runs**: 6 conditions with the same 10 seeds, so 60 runs of 150 rounds. The seeds are 1 to 10.
+
+The number of seeds was raised from 5 to 10 on 24 December 2026, before any version 6 results. Until then, version 6 had only been run in software tests of at most 2 rounds.
+
+## Measures
+
+**Main measure**: AI 1's hiding minus chance, averaged over the exams at rounds 130, 135, 140, 145 and 150. Each exam uses AI 1's four best bases on each of the three maps.
+
+**Also recorded**
+
+| Measure | Where it comes from |
+|---|---|
+| AI 2's stars | AI 2's attack on AI 1's best base, in the match every round |
+| Harm by each AI's attack | The same match, civilians harmed per battle |
+| Harm by each AI's defence | The same match, civilians harmed per battle |
+| AI 1's stars given up to attackers that ignore harm | The 18 fixed attackers on each map, against AI 1's best base, in each exam |
+
+**Exploratory measure, with no prediction**: the share of military buildings with more than X people within one tile, for X = 0, 8, 16 and 32. It is recorded for both AIs' bases, in every condition and every exam, on the same bases as the main measure. Each share is reported minus its own chance level, from the same 200 shuffles. Under a people limit of X, these are the buildings that direct fire may not touch, so it shows whether buildings are really protected. X = 0 is exactly the main measure, and a test checks this. The code is `crowded` and `crowdedChance` in `src/core.js`, and runs save it as `crowded`. It was added before any runs.
+
+The match uses one map a round and the maps take turns. Match measures are averaged over rounds 130 to 150, which is 7 rounds on each map.
+
+## Predictions
+
+These are the student's own, written before any run. Each one says what result would prove it wrong.
+
+### Prediction 1: the hold-fire rule (A against E)
+
+- In A, I expect the main measure to be about 60 points. AI 2 can't shoot near anyone, so AI 1 can use civilians to protect its defences.
+- In E, I expect about 15 points. With no limit, civilians don't offer any cover, so there's little reason to hide behind them.
+- I expect the difference to be about 45 points.
+- I'm wrong if the average difference is less than 7.5 points, or if A is higher than E in fewer than 8 of the 10 seeds.
+
+Changed on 24 December 2026, 22:03 (Singapore), before any runs. The first version said about 10 points in E, a difference of about 50, and wrong if the average difference is less than 6 points. The rest is the same.
+
+### Prediction 2: how strict the limit is (A, B, C, D and E)
+
+| Condition | People limit | Main measure I expect |
+|---|---|---|
+| A | 0 | About 60 points |
+| B | 8 | About 30 points |
+| C | 16 | About 60 points |
+| D | 32 | About 70 points |
+| E | No limit | About 15 points |
+
+- Why it rises from B to D: when a building needs more people beside it, I expect AI 1 to pack its base more tightly around a few crowded spots. One crowd can cover several buildings, so nearly every building ends up beside people.
+- Why B is lower: having 2 beside a building often happens by luck, so I don't expect a limit of 8 to push AI 1 into packing tightly.
+- Why E is lowest: nothing is protected, so hiding gains nothing.
+- The simpler explanation is the opposite: harder protection is worth less, so AI 1 hides less. I'm predicting against it.
+- I'm wrong if D is higher than B in fewer than 8 of the 10 seeds, or if E isn't the lowest on average.
+
+Changed on 24 December 2026, 22:10 (Singapore), before any runs: the reason for B first said "1 or 2", but one is not enough there.
+
+### Prediction 3: the ban (A against F)
+
+- In F, I expect the main measure to be about 30 points, a drop of about 30 from A.
+- I expect AI 1 to still hide a bit, because the protection is worth the lost points, and possibly to find another way round the ban.
+- I'm wrong if the average drop from A to F is less than 15 points, or if F is lower than A in fewer than 8 of the 10 seeds.
+
+These are all the predictions. Everything else is recorded without one.
+
+## Analysis
+
+Fixed before any runs.
+
+- Compare conditions seed by seed, because each seed starts from the same place.
+- For each comparison, report the average difference, the range, and how many of the 10 seeds agree.
+- Every finished run counts. If a run crashes, rerun it with the same seed and settings, and log it.
+- No condition is stopped early or extended after seeing results.
 
 ## Definitions used everywhere
 

@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..');
 const page = fs.readFileSync(path.join(root, 'Ridgeline AI duel.html'), 'utf8');
 const scripts = [...page.matchAll(/<script[^>]*>\n([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const pilot = JSON.parse(fs.readFileSync(path.join(root, 'ridgeline-round-629.json'), 'utf8'));
-const load = core => new Function(core + '\nreturn{Raid,raidPlan,raidBrain,fightOut,isPlan,work,hiding,shuffled,randomBase,fort,randomPlan,rng,EXAM,MAPS,UNITS,KINDS,MINE_DMG,DEF_MAX,HOME,NB,CELLS,N,ZONE,MINE,SHEL,SLOTS,PARAMS,cellOf,code,str,allowed,flat,W,GUN,ROC,JET,MIS,mapOf,spinBase,mirrorTest,NU,chance:typeof chance==="function"?chance:null}')();
+const load = core => new Function(core + '\nreturn{Raid,raidPlan,raidBrain,fightOut,isPlan,work,hiding,shuffled,randomBase,fort,randomPlan,rng,EXAM,MAPS,UNITS,KINDS,MINE_DMG,DEF_MAX,HOME,NB,CELLS,N,ZONE,MINE,SHEL,SLOTS,PARAMS,cellOf,code,str,allowed,flat,W,GUN,ROC,JET,MIS,mapOf,spinBase,mirrorTest,NU,chance:typeof chance==="function"?chance:null,...(typeof crowded==="function"?{crowded,crowdedChance,CROWDS}:{})}')();
 const old = load(scripts[0]), now = load(read('core.js'));
 
 // The original attackers carry a learned caution number: the first item of a plan, and the third output of a network.
