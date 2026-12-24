@@ -10,3 +10,15 @@ Results show that the attackers found the optimal attack strategy early on, rare
 Added civillians to the game, AI1 did not get punished for killing civillians while the other got punished for killing Civilians
 Added more versitality of troops
 AI1 worked out to hide the defenses behind the civillian huts. Since AI2 was did not attack civillians, it scored nothing for the last 60 rounds
+
+Two checks of "chance" gave 34% and 30%. Why did they differ, and why does using more shuffles help?
+Both checks were estimating the same number: how often buildings end up beside civilians by pure luck. You find it by shuffling a base at random and counting, but every shuffle comes out a bit different.
+
+Why must the split code match the original exactly before we change any rules?
+Because if we changed the rules along with the code, and then the hiding dropped, we will not be able to find out whether it was the code or rule change that caused this.
+
+AI 1 reached 100% hiding in the pilot. Why isn't that enough to answer your research question yet?
+It was only one run, so another random start might turn out differently.
+There wasnt a proper comparison either, because i did not run the setup without the hold-fire rule, so cannot be sure that the rule caused the hiding.
+I also asked how strictness matters and whether a ban works. The pilot tested neither.
+AI 2 had two rules at once, and some of AI 1's attacks were still a little cautious.
