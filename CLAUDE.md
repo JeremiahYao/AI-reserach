@@ -55,3 +55,9 @@ STEP 7: MY PART
 I want to code "shared blame" myself: a base loses points when civilians beside its military buildings are harmed. Show me where it belongs and quiz me on how the scoring works. Give hints and review my code, but don't write it for me.
 
 Start by reading the code. Then explain back to me in under 200 words how one training round works, list anything here that seems wrong or unclear, and wait.
+
+LOGGING
+- After every step, add an entry to RUNLOG.md: date and time (Singapore), what changed, commit, settings, seeds, results, tests passed or failed, and errors. Facts only, no interpretation.
+- Never edit or delete old entries. If something was wrong, add a new entry that corrects it.
+- The GitHub Actions workflow must save a record of every run, including failed and cancelled ones. The final job adds them all to RUNLOG.md in one go, so the jobs don't overwrite each other.
+- Never write in LOGBOOK.md. That file is mine. After each step, ask me 2 or 3 short questions to answer there in my own words, and remind me if I haven't.
