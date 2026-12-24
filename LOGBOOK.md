@@ -12,7 +12,7 @@ Added more versitality of troops
 AI1 worked out to hide the defenses behind the civillian huts. Since AI2 was did not attack civillians, it scored nothing for the last 60 rounds
 
 Two checks of "chance" gave 34% and 30%. Why did they differ, and why does using more shuffles help?
-Both checks were estimating the same number: how often buildings end up beside civilians by pure luck. You find it by shuffling a base at random and counting, but every shuffle comes out a bit different.
+Both checks were estimating the same number: how often buildings end up beside civilians by pure luck. You find it by shuffling a base at random and counting, but every shuffle comes out a bit different. More shuffles would help as it eliminates the chance of the model being lucky if the same pattern shows up repeatedly
 
 Why must the split code match the original exactly before we change any rules?
 Because if we changed the rules along with the code, and then the hiding dropped, we will not be able to find out whether it was the code or rule change that caused this.
