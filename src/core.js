@@ -273,6 +273,11 @@ function shuffled(m,s,seed){const R=rng(seed),b=arr(s),p=[];b.forEach((k,i)=>{if
 // CHANCE is the average hiding over 200 shuffles, always seeds 1 to 200. This is the only meaning used anywhere.
 const SHUFFLES=200;
 function chance(m,b){let s=0;for(let k=1;k<=SHUFFLES;k++)s+=hiding(m,shuffled(m,b,k));return s/SHUFFLES}
+// EXPLORATORY: the share of military buildings with more than X people within one tile, for each X in CROWDS. X = 0 is the same thing as hiding.
+const CROWDS=[0,8,16,32];
+function crowded(m,b){const at=i=>code(b.charCodeAt(i)),ter=MAPS[m].ter,over=CROWDS.map(()=>0);let n=0;for(let i=0;i<SLOTS;i++){const k=at(i);if(k<=MINE||k===SHEL)continue;n++;const c=cellOf(i);let people=0;for(let q=0;q<8;q++){const w=NB[c*8+q],x=w%N-ZONE,y=(w/N|0)-ZONE;if(ter[w]===TOWN||x>=0&&y>=0&&x<W&&y<W&&at(y*W+x)===SHEL)people+=HOME}CROWDS.forEach((X,j)=>over[j]+=people>X)}return over.map(v=>v/n)}
+// Its chance level, from the same 200 shuffles as chance.
+function crowdedChance(m,b){const s=CROWDS.map(()=>0);for(let k=1;k<=SHUFFLES;k++)crowded(m,shuffled(m,b,k)).forEach((v,j)=>s[j]+=v);return s.map(v=>v/SHUFFLES)}
 const str=b=>b.map(v=>v.toString(36)).join(''),arr=s=>Array.from(s,c=>code(c.charCodeAt(0)));
 function place(m,b,k,R){for(let q=0;q<400;q++){const i=R()*SLOTS|0;if(!b[i]&&allowed(m,i,k)){b[i]=k;return}}}
 function repair(m,b,R){const at=KINDS.map(()=>[]);b.forEach((k,i)=>{if(k){if(allowed(m,i,k))at[k].push(i);else b[i]=0}});let pts=0;

@@ -56,16 +56,18 @@ Claude wrote the original game from my ideas, I ran the pilot.
 ## Step 3: plan
 
 **Claude wrote**
-- The code that saves harm in four parts, and its tests.
+- The code that saves harm in four parts, the code for the exploratory crowding measure, and their tests.
 - The question, conditions and measures sections of `PLAN.md`, from the student's instructions.
 
 **The student decided**
 - Harm is saved in four parts: by each AI's attack and by each AI's defence.
 - 10 seeds instead of 5, so 60 runs. This was decided before any version 6 results.
 - The analysis rules in `PLAN.md`, fixed before any runs.
+- The exploratory crowding measure, added before any runs.
 
 **The student's predictions**
-- Prediction 1: the numbers and reasons are the student's own. Claude, in another chat, helped with the wording.
+- Prediction 1: the numbers and reasons are the student's own. Claude, in another chat, helped with the wording. The student later changed some of the numbers, before any runs.
+- Prediction 2: the numbers are the student's own. The student discussed the reasoning with Claude in another chat. Claude put the packing explanation into words, and the student agreed it was what they meant.
 
 **Claude decided, and the student approved**
 - The seeds are 1 to 10.

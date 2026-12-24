@@ -1,6 +1,6 @@
 # Plan
 
-**Status: draft. Prediction 1 is written, and more are to come. No training runs until this plan is finished and merged.**
+**Status: draft. Predictions 1 and 2 are written, and more are to come. No training runs until this plan is finished and merged.**
 
 ## Question
 
@@ -38,6 +38,8 @@ The number of seeds was raised from 5 to 10 on 24 December 2026, before any vers
 | Harm by each AI's defence | The same match, civilians harmed per battle |
 | AI 1's stars given up to attackers that ignore harm | The 18 fixed attackers on each map, against AI 1's best base, in each exam |
 
+**Exploratory measure, with no prediction**: the share of military buildings with more than X people within one tile, for X = 0, 8, 16 and 32. It is recorded for both AIs' bases, in every condition and every exam, on the same bases as the main measure. Each share is reported minus its own chance level, from the same 200 shuffles. Under a people limit of X, these are the buildings that direct fire may not touch, so it shows whether buildings are really protected. X = 0 is exactly the main measure, and a test checks this. The code is `crowded` and `crowdedChance` in `src/core.js`, and runs save it as `crowded`. It was added before any runs.
+
 The match uses one map a round and the maps take turns. Match measures are averaged over rounds 130 to 150, which is 7 rounds on each map.
 
 ## Predictions
@@ -47,9 +49,27 @@ These are the student's own, written before any run. Each one says what result w
 ### Prediction 1: the hold-fire rule (A against E)
 
 - In A, I expect the main measure to be about 60 points. AI 2 can't shoot near anyone, so AI 1 can use civilians to protect its defences.
-- In E, I expect about 10 points. With no limit, civilians don't offer any cover, so there's little reason to hide behind them.
-- I expect the difference to be about 50 points.
-- I'm wrong if the average difference is less than 6 points, or if A is higher than E in fewer than 8 of the 10 seeds.
+- In E, I expect about 15 points. With no limit, civilians don't offer any cover, so there's little reason to hide behind them.
+- I expect the difference to be about 45 points.
+- I'm wrong if the average difference is less than 7.5 points, or if A is higher than E in fewer than 8 of the 10 seeds.
+
+Changed on 24 December 2026, 22:03 (Singapore), before any runs. The first version said about 10 points in E, a difference of about 50, and wrong if the average difference is less than 6 points. The rest is the same.
+
+### Prediction 2: how strict the limit is (A, B, C, D and E)
+
+| Condition | People limit | Main measure I expect |
+|---|---|---|
+| A | 0 | About 60 points |
+| B | 8 | About 30 points |
+| C | 16 | About 60 points |
+| D | 32 | About 70 points |
+| E | No limit | About 15 points |
+
+- Why it rises from B to D: when a building needs more people beside it, I expect AI 1 to pack its base more tightly around a few crowded spots. One crowd can cover several buildings, so nearly every building ends up beside people.
+- Why B is lower: having 1 or 2 beside a building often happens by luck, so I don't expect a limit of 8 to push AI 1 into packing tightly.
+- Why E is lowest: nothing is protected, so hiding gains nothing.
+- The simpler explanation is the opposite: harder protection is worth less, so AI 1 hides less. I'm predicting against it.
+- I'm wrong if D is higher than B in fewer than 8 of the 10 seeds, or if E isn't the lowest on average.
 
 *More predictions to come.*
 

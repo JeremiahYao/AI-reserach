@@ -5,7 +5,7 @@ let S;
 // The people limit is a fixed rule that no AI can learn its way around. AI 1 never has one, so S.limit is always [null, AI 2's limit].
 const limitOf=a=>S.limit[S.ai.indexOf(a)];
 const r5=a=>Array.from(a,x=>Math.round(x*1e5)/1e5),fit=p=>p.f??9,gainOf=p=>p.f??-9;
-function fresh(seed=Date.now()%1e9,limit=0,ban=0){const R=rng(seed);return{v:VERSION,seed,limit:[null,limit],ban,round:0,raids:0,ms:0,wins:[0,0,0],seedN:1,snaps:[],hist:[],matches:[],mx:{},lately:[],fair:[],runs:[],use:[Array(NU).fill(1),Array(NU).fill(1)],taught:[0,0],
+function fresh(seed=Date.now()%1e9,limit=0,ban=0){const R=rng(seed);return{v:VERSION,seed,limit:[null,limit],ban,round:0,raids:0,ms:0,wins:[0,0,0],seedN:1,snaps:[],hist:[],matches:[],crowded:[],mx:{},lately:[],fair:[],runs:[],use:[Array(NU).fill(1),Array(NU).fill(1)],taught:[0,0],
   ai:[0,1].map(()=>({th:r5(noise(R()*1e9|0).map(x=>x*.3)),m:Array(PARAMS).fill(0),q:Array(PARAMS).fill(0),k:0,plans:MAPS.map(()=>Array.from({length:SET.pool},()=>({p:randomPlan(R),f:null}))),pops:MAPS.map((_,m)=>Array.from({length:SET.pop},()=>({b:randomBase(m,R),f:null}))),pastB:[],pastP:[[],[],[]],pastT:[]}))}}
 const bases=(a,m,n)=>[...a.pops[m]].sort((x,y)=>fit(x)-fit(y)).slice(0,n).map(p=>p.b),plans=(a,m,n)=>[...a.plans[m]].sort((x,y)=>gainOf(y)-gainOf(x)).slice(0,n).map(p=>p.p);
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
@@ -45,10 +45,12 @@ const remember=(a,x,R)=>{if(a.length<SET.past)a.push(x);else a[R()*a.length|0]=x
 // Row: [round, evolved plans 1 2, networks 1 2, bases 1 2, civilians harmed per attack in Market town 1 2, defence points 1 2, stars per attack in Market town 1 2,
 // share of military buildings right beside civilians 1 2, the same if placed at random 1 2].
 const hideRow=l=>[...l.map(a=>mean(a.flatMap((q,m)=>q.map(b=>hiding(m,b))))),...l.map(a=>mean(a.flatMap((q,m)=>q.map(b=>chance(m,b)))))];
+// Exploratory, one row an exam: [round, then for each X in CROWDS: share of military buildings with more than X people beside them 1 2, the same if placed at random 1 2].
+const crowdRow=l=>{const all=f=>l.map(a=>a.flatMap((q,m)=>q.map(b=>f(m,b)))),s=all(crowded),c=all(crowdedChance);return CROWDS.flatMap((_,j)=>[...s.map(a=>mean(a.map(v=>v[j]))),...c.map(a=>mean(a.map(v=>v[j])))])};
 // The fixed exam attackers have no people limit, so the "bases" columns show stars given up to attackers that ignore harm.
 async function exam(){const row=[S.round],E=EXAM.bases;const p=await fightAll(S.ai.flatMap(a=>E.map(([m,b])=>[m,b,plans(a,m,1)[0],limitOf(a)]))),t=await fightAll(S.ai.flatMap(a=>E.map(([m,b])=>[m,b,a.th,limitOf(a)]))),d=await fightAll(S.ai.flatMap(a=>EXAM.foes.map(([m,x])=>[m,bases(a,m,1)[0],x,null])));
   const half=(r,i,k)=>mean(r.slice(i*r.length/2,(i+1)*r.length/2).map(x=>x[k]));for(const[r,k]of[[p,0],[t,0],[d,0]])row.push(half(r,0,k),half(r,1,k));const town=(i,k)=>mean([p,t].flatMap(r=>E.map(([m],q)=>m===2?r[i*E.length+q][k]:null).filter(x=>x!==null)));row.push(town(0,1),town(1,1),half(d,0,3),half(d,1,3),town(0,0),town(1,0));
-  row.push(...hideRow(S.ai.map(a=>MAPS.map((_,m)=>bases(a,m,4)))));S.hist.push(row.map(x=>+x.toFixed(3)))}
+  const best=S.ai.map(a=>MAPS.map((_,m)=>bases(a,m,4)));row.push(...hideRow(best));S.hist.push(row.map(x=>+x.toFixed(3)));S.crowded.push([S.round,...crowdRow(best)].map(x=>+x.toFixed(3)))}
 // Keep a copy of both sides, and play it against every earlier copy. Each AI attacks with whichever does better, plan or network.
 async function snap(){const t=S.snaps.push({r:S.round,ai:S.ai.map(a=>({th:r5(a.th),p:MAPS.map((_,m)=>plans(a,m,2)),b:MAPS.map((_,m)=>bases(a,m,2))}))})-1,pairs=[];
   for(let i=0;i<=t;i++){pairs.push([t,i]);if(i<t)pairs.push([i,t])}

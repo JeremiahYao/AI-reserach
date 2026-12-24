@@ -33,6 +33,32 @@ test('chance keeps every piece, leaves barriers and mines alone, and gives the s
   }
 });
 
+// The exam's bases, the pilot's and random ones.
+const many = () => {
+  const R = C.rng(11), l = [...C.EXAM.bases];
+  for (let i = 0; i < 90; i++) l.push([i % 3, i % 2 ? C.randomBase(i % 3, R) : C.fort(i % 3, R)]);
+  for (const s of pilot.snaps) for (const a of s.ai) a.b.forEach((q, m) => q.forEach(b => l.push([m, b])));
+  return l;
+};
+
+test('more than 0 people is exactly the main measure: same share, same chance', () => {
+  const l = many(); assert.deepStrictEqual(C.CROWDS, [0, 8, 16, 32]);
+  for (const [m, b] of l) {
+    assert.strictEqual(C.crowded(m, b)[0], C.hiding(m, b));
+    assert.strictEqual(C.crowdedChance(m, b)[0], C.chance(m, b));
+  }
+  console.log(`${l.length} bases compared`);
+});
+
+test('more than X people is exactly the share of buildings that direct fire may not touch under a limit of X', () => {
+  const r = new C.Raid(), found = [0, 0, 0, 0];
+  for (const [m, b] of many()) C.crowded(m, b).forEach((v, i) => {
+    r.reset(m, b, 1, C.CROWDS[i]); let risky = 0; for (let j = 0; j < r.nb; j++) risky += r.risky(r.bc[j]);
+    assert.strictEqual(v, risky / r.nb); found[i] += v > 0;
+  });
+  assert.ok(found.every(v => v > 0)); console.log(`bases with at least one such building, for each X: ${found}`);
+});
+
 test('pilot numbers, recalculated from its saved bases', () => {
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length, pc = v => (v * 100).toFixed(1) + '%';
   console.log('round | AI 1 hiding, chance | AI 2 hiding, chance');

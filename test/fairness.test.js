@@ -69,3 +69,13 @@ test('the workers report harm by the attack and by the defence of a real battle'
   }
   assert.ok(both > 0); console.log(`${both} battles with harm on both sides`);
 });
+
+test('every exam saves the four crowding shares, and the first one equals the main measure', async () => {
+  const { S } = await record(16, 11);
+  assert.strictEqual(S.crowded.length, S.hist.length); assert.ok(S.hist.length >= 4);
+  S.crowded.forEach((q, i) => {
+    assert.strictEqual(q.length, 17);
+    assert.deepStrictEqual([q[0], ...q.slice(1, 5)], [S.hist[i][0], ...S.hist[i].slice(13, 17)]);
+    for (const k of [1, 2, 3, 4]) for (let j = 1; j < 4; j++) assert.ok(q[k + 4 * j] <= q[k + 4 * (j - 1)]);   // more people can only be rarer
+  });
+});
