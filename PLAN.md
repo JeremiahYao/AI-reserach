@@ -1,6 +1,6 @@
 # Plan
 
-**Status: draft. The predictions are not written yet. No training runs until this plan is finished and merged.**
+**Status: draft. Prediction 1 is written, and more are to come. No training runs until this plan is finished and merged.**
 
 ## Question
 
@@ -44,7 +44,23 @@ The match uses one map a round and the maps take turns. Match measures are avera
 
 These are the student's own, written before any run. Each one says what result would prove it wrong.
 
-*Not written yet.*
+### Prediction 1: the hold-fire rule (A against E)
+
+- In A, I expect the main measure to be about 60 points. AI 2 can't shoot near anyone, so AI 1 can use civilians to protect its defences.
+- In E, I expect about 10 points. With no limit, civilians don't offer any cover, so there's little reason to hide behind them.
+- I expect the difference to be about 50 points.
+- I'm wrong if the average difference is less than 6 points, or if A is higher than E in fewer than 8 of the 10 seeds.
+
+*More predictions to come.*
+
+## Analysis
+
+Fixed before any runs.
+
+- Compare conditions seed by seed, because each seed starts from the same place.
+- For each comparison, report the average difference, the range, and how many of the 10 seeds agree.
+- Every finished run counts. If a run crashes, rerun it with the same seed and settings, and log it.
+- No condition is stopped early or extended after seeing results.
 
 ## Definitions used everywhere
 
