@@ -129,3 +129,17 @@
 **Missing or failed runs**
 
 - TEST, seed 999: missing after 0 of 5 rounds
+
+## 2026-12-24 22:40 (Singapore): TEST of the workflow, not part of the experiment
+
+**Commit**: `53c3973`. **GitHub Actions run**: https://github.com/JeremiahYao/AI-reserach/actions/runs/51606486358, attempt 1.
+
+**Runs**: 1 planned, 1 finished, 0 missing or failed. The results are in `results/results.csv`.
+
+| Condition | Seed | People limit | Ban | Status | Rounds | Started (Singapore) | Minutes | Cores | Node | Fingerprint | Error |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| TEST | 999 | 0 | no | finished | 5 of 5 | 2026-12-24 22:39 | 0.9 | 4 | v22.24.0 | da4ef08e885307a2 |  |
+
+**Missing or failed runs**
+
+None.

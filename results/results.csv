@@ -1,2 +1,2 @@
 kind,condition,seed,people_limit,ban,status,rounds_done,main_measure,ai1_hiding_pct,ai1_chance_pct,ai2_hiding_pct,ai2_chance_pct,ai1_over_0_people_minus_chance,ai1_over_8_people_minus_chance,ai1_over_16_people_minus_chance,ai1_over_32_people_minus_chance,ai2_over_0_people_minus_chance,ai2_over_8_people_minus_chance,ai2_over_16_people_minus_chance,ai2_over_32_people_minus_chance,ai1_stars,ai2_stars,ai1_attack_harm,ai2_attack_harm,ai1_defence_harm,ai2_defence_harm,ai1_stars_given_to_fixed_attackers,fingerprint
-TEST,TEST,999,0,0,missing,0,,,,,,,,,,,,,,,,,,,,,
+TEST,TEST,999,0,0,finished,5,10.6,40.43,29.83,34.9,29.8,10.6,8.23,1,0.37,5.1,3.9,0.37,-0.1,1.48,0.4,15.962,0,19.136,11.428,2.321,da4ef08e885307a2
