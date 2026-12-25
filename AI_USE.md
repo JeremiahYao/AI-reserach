@@ -81,10 +81,12 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - Progress saving, the time limit and the record of each run in `run.js`.
 
 **The student decided**
-- How the workflow starts, at most 20 jobs at once, where the results go, and what must be true before the 60 runs may start.
 - To let Claude finish Steps 3 and 4 overnight on 24 December 2026 without stopping for approval.
 
-**Claude decided, for the student to confirm**
+**Claude suggested in a separate chat, and the student approved**
+- The details of the overnight plan: how the runs start, at most 20 jobs at once, where the results go, and what must be true before the 60 runs may start.
+
+**Claude decided, and the student approved**
 - A branch called `run/test...` starts the 5-round test and `run/v6...` starts the 60 runs. Any other `run/` name starts nothing.
 - The test run uses seed 999 and its results go to the branch `results/v6-test`.
 - A run stops by itself after 5 hours and 15 minutes.
@@ -102,5 +104,20 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - That nothing found in Step 5 would be fixed or rerun, only logged.
 - To let Claude finish Step 5 on 25 December 2026 without stopping for approval.
 
-**Claude decided, for the student to confirm**
+**Claude decided, and the student approved**
 - Which extra checks to make. They were chosen after seeing the results and are not part of the experiment.
+
+## Step 6: analysis
+
+**Claude wrote**
+- `charts/charts.js`, the six charts and `RESULTS.md`. `RESULTS.md` is a list of findings, not the report.
+
+**The student decided**
+- To show the command post beside the main measure, labelled exploratory, and to compare it with E as well as with chance.
+- To add the chart of buildings with more people beside them than the limit, which was planned before the runs.
+- Not to use the shuffling check as proof that hiding protects AI 1, because shuffling also helped AI 2 in E. The comparison with the limit on and off is used instead.
+- To say clearly that D and E can't be told apart, that prediction 2 was wrong and that A is at the maximum.
+- To add the shuffled bases to the limit on and off comparison, and to say that the F result doesn't show AI 1 found a way round the ban.
+
+**Claude decided, and the student approved**
+- The design of the charts, showing the student's predictions on two of them, and the list of surprises and limits.

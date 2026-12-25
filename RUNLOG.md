@@ -304,3 +304,55 @@ None.
 Findings 1, 5 and 6 come from `checks/step5-extra.js`. It is not part of the experiment and was written after seeing the results.
 
 **Errors**: this machine may not download GitHub's run files directly, so they were downloaded from the Release instead.
+
+## 2026-12-25 10:30 (Singapore): Step 6, charts and results
+
+**Commit**: `a735933`, branch `claude/step-6-results`, not merged. Pull requests 4 and 5 were merged by the student at 10:24.
+
+**What changed**
+- Added `RESULTS.md` and `charts/`: six charts, the script that draws them, and `over-time.csv`, taken from the 60 full run files.
+- `AI_USE.md`: the details of the overnight plan were suggested by Claude in a separate chat and approved by the student. The entry had listed them as the student's own decisions. Claude's small choices in Steps 4 and 5 are now marked as approved.
+
+**Settings and seeds**: the 60 finished runs, conditions A to F, seeds 1 to 10, 150 rounds, rules version 6. Nothing was trained or rerun, and no result was changed.
+
+**Results added since Step 5**
+
+| Comparison | Average difference | Range | Seeds where the first is higher |
+|---|---|---|---|
+| D minus E, main measure | 5.1 | -7.4 to 21.0 | 6 of 10 |
+| F minus E, command post (exploratory) | 18.8 | -18.8 to 66.5 | 6 of 10 |
+
+**Corrections to the Step 5 entry**
+- Findings 1 and 6 compared the command post in F and E by their averages only. Seed by seed, F is higher in 6 of 10, so the two can't be told apart with 10 seeds.
+- The shuffling check does not show that hiding protects AI 1. Shuffling also raised AI 2's stars in E, from 0.55 to 1.76, where there is no limit. `RESULTS.md` uses the comparison with the limit switched on and off instead.
+
+**Tests**: 31 in total, 31 passed (Node v22.24.0, 4 cores).
+
+**Errors**: none.
+
+## 2026-12-25 10:51 (Singapore): Step 6, shuffled bases added to RESULTS.md
+
+**Commit**: `18441d9`, branch `claude/step-6-results`, pull request 6, not merged.
+
+**What changed**
+- `RESULTS.md`: added AI 2's stars against AI 1's shuffled bases with the limit on and off, for all six conditions, labelled exploratory. The short answer about the ban, one surprise and one limit were reworded to match.
+- `AI_USE.md`: added this decision by the student, and marked Claude's small choices in Step 6 as approved.
+
+**Settings and seeds**: numbers from `checks/step5-output.json`, made in Step 5 from the 60 finished runs (conditions A to F, seeds 1 to 10). Nothing was trained or rerun.
+
+**Results** (exploratory)
+
+| Condition | Shuffled, limit on | Shuffled, limit off | Seeds where off is higher | Stars blocked, shuffled bases | Stars blocked, real bases |
+|---|---|---|---|---|---|
+| A | 1.33 | 2.40 | 10 of 10 | 44% | 100% |
+| B | 1.47 | 2.13 | 10 of 10 | 31% | 99% |
+| C | 1.53 | 1.89 | 10 of 10 | 19% | 90% |
+| D | 1.60 | 1.61 | 5 of 10 | 1% | 33% |
+| E | 1.76 | 1.76 | 0 of 10 | 0% | 0% |
+| F | 1.06 | 1.93 | 10 of 10 | 45% | 95% |
+
+**Correction to the Step 5 entry**: finding 1 showed that the limit still protects AI 1's bases in F. It does not show that AI 1 found a way round the ban, because the limit protects shuffled bases too.
+
+**Tests**: not run again, because only `RESULTS.md`, `AI_USE.md` and this log changed.
+
+**Errors**: none.
