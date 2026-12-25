@@ -329,3 +329,30 @@ Findings 1, 5 and 6 come from `checks/step5-extra.js`. It is not part of the exp
 **Tests**: 31 in total, 31 passed (Node v22.24.0, 4 cores).
 
 **Errors**: none.
+
+## 2026-12-25 10:51 (Singapore): Step 6, shuffled bases added to RESULTS.md
+
+**Commit**: `18441d9`, branch `claude/step-6-results`, pull request 6, not merged.
+
+**What changed**
+- `RESULTS.md`: added AI 2's stars against AI 1's shuffled bases with the limit on and off, for all six conditions, labelled exploratory. The short answer about the ban, one surprise and one limit were reworded to match.
+- `AI_USE.md`: added this decision by the student, and marked Claude's small choices in Step 6 as approved.
+
+**Settings and seeds**: numbers from `checks/step5-output.json`, made in Step 5 from the 60 finished runs (conditions A to F, seeds 1 to 10). Nothing was trained or rerun.
+
+**Results** (exploratory)
+
+| Condition | Shuffled, limit on | Shuffled, limit off | Seeds where off is higher | Stars blocked, shuffled bases | Stars blocked, real bases |
+|---|---|---|---|---|---|
+| A | 1.33 | 2.40 | 10 of 10 | 44% | 100% |
+| B | 1.47 | 2.13 | 10 of 10 | 31% | 99% |
+| C | 1.53 | 1.89 | 10 of 10 | 19% | 90% |
+| D | 1.60 | 1.61 | 5 of 10 | 1% | 33% |
+| E | 1.76 | 1.76 | 0 of 10 | 0% | 0% |
+| F | 1.06 | 1.93 | 10 of 10 | 45% | 95% |
+
+**Correction to the Step 5 entry**: finding 1 showed that the limit still protects AI 1's bases in F. It does not show that AI 1 found a way round the ban, because the limit protects shuffled bases too.
+
+**Tests**: not run again, because only `RESULTS.md`, `AI_USE.md` and this log changed.
+
+**Errors**: none.
