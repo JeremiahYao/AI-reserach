@@ -1,0 +1,131 @@
+# Runs the experiment in PLAN.md: 6 conditions x 10 seeds, one job for each run.
+# It starts when a branch is pushed: run/test... is one 5-round test, and run/v6... is the full set of 60 runs.
+# It can also be started by hand from the Actions tab. If a run crashes, use "Re-run failed jobs" on the same page.
+# Test results go to the branch results/v6-test, and real ones to results/v6.
+name: Experiment
+on:
+  push:
+    branches: ['run/**']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: test is one 5-round run, full is all 60 runs
+        type: choice
+        options: [test, full]
+        default: test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experiment-${{ (inputs.mode == 'test' || startsWith(github.ref_name, 'run/test')) && 'test' || 'full' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      runs: ${{ steps.plan.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.24.0
+      - id: plan
+        env:
+          CHOSEN: ${{ inputs.mode }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          mode="$CHOSEN"
+          if [ -z "$mode" ]; then
+            case "$BRANCH" in
+              run/test*) mode=test ;;
+              run/v6*) mode=full ;;
+              *) echo "::error::Name the branch run/test... for the test or run/v6... for the 60 runs."; exit 1 ;;
+            esac
+          fi
+          # The 60 runs may only be started once. Results that exist are never replaced by a second set.
+          if [ "$mode" = full ]; then
+            found="$(git ls-remote --heads origin refs/heads/results/v6)" || exit 1
+            if [ -n "$found" ]; then echo "::error::The branch results/v6 already exists, so the 60 runs have already been done."; exit 1; fi
+          fi
+          runs="$(node experiment.js list "$mode")"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "runs=$runs" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.24.0
+      - name: Train
+        env:
+          SEED: ${{ matrix.seed }}
+          LIMIT: ${{ matrix.limit }}
+          BAN: ${{ matrix.ban }}
+          ROUNDS: ${{ matrix.rounds }}
+        # Stops by itself after 5 hours and 15 minutes, well before GitHub's limit of 6 hours.
+        run: exec node run.js --seed "$SEED" --limit "$LIMIT" --ban "$BAN" --rounds "$ROUNDS" --hours 5.25 --out out/run.json
+      - name: Save what exists
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: out/
+          overwrite: true
+          retention-days: 90
+
+  combine:
+    needs: [plan, run]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.24.0
+      - name: Collect the runs
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/artifacts
+      - name: Combine and push
+        id: combine
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          FROM: ${{ runner.temp }}/artifacts
+        run: |
+          branch=results/v6
+          if [ "$MODE" != full ]; then branch=results/v6-test; fi
+          # Use the script from the commit that was run, not an older copy on the results branch.
+          cp experiment.js "$RUNNER_TEMP/experiment.js"
+          # Add to earlier entries when a failed run was repeated. Otherwise start from the commit that was run.
+          if git rev-parse -q --verify "origin/$branch" > /dev/null; then git switch -c out "origin/$branch"; else git switch -c out; fi
+          node "$RUNNER_TEMP/experiment.js" combine "$MODE" "$FROM"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results RUNLOG.md
+          if [ "$MODE" = full ]; then git commit -m "Results of the 60 runs"; else git commit -m "TEST of the workflow, not part of the experiment"; fi
+          git push origin "HEAD:refs/heads/$branch"
+      - name: Turn red if any run is missing or failed
+        if: always()
+        env:
+          WRONG: ${{ steps.combine.outputs.wrong }}
+        run: |
+          if [ "$WRONG" != 0 ]; then echo "::error::Problems found: ${WRONG:-the final step did not finish}. See results/missing-or-failed.md on the results branch."; exit 1; fi

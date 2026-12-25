@@ -73,3 +73,20 @@ Claude wrote the original game from my ideas, I ran the pilot.
 **Claude decided, and the student approved**
 - The seeds are 1 to 10.
 - AI 2's stars and the four harm numbers come from the match that the two AIs play every round.
+
+## Step 4: runs on GitHub Actions
+
+**Claude wrote**
+- `.github/workflows/experiment.yml`, `experiment.js` (the list of runs, the measures and the final step) and their tests.
+- Progress saving, the time limit and the record of each run in `run.js`.
+
+**The student decided**
+- How the workflow starts, at most 20 jobs at once, where the results go, and what must be true before the 60 runs may start.
+- To let Claude finish Steps 3 and 4 overnight on 24 December 2026 without stopping for approval.
+
+**Claude decided, for the student to confirm**
+- A branch called `run/test...` starts the 5-round test and `run/v6...` starts the 60 runs. Any other `run/` name starts nothing.
+- The test run uses seed 999 and its results go to the branch `results/v6-test`.
+- A run stops by itself after 5 hours and 15 minutes.
+- Two files claiming to be the same run count as a problem, and neither is used.
+- A run file whose settings match no planned run also turns the final job red.
