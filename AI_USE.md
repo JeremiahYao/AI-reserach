@@ -90,3 +90,17 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - A run stops by itself after 5 hours and 15 minutes.
 - Two files claiming to be the same run count as a problem, and neither is used.
 - A run file whose settings match no planned run also turns the final job red.
+
+## Step 5: checks
+
+**Claude wrote**
+- `checks/step5.js`, `checks/step5-extra.js` and `.github/workflows/save-runs.yml`.
+- The list of findings in `RUNLOG.md`, with their possible effects and suggestions.
+
+**The student decided**
+- To save the full run files in a GitHub Release.
+- That nothing found in Step 5 would be fixed or rerun, only logged.
+- To let Claude finish Step 5 on 25 December 2026 without stopping for approval.
+
+**Claude decided, for the student to confirm**
+- Which extra checks to make. They were chosen after seeing the results and are not part of the experiment.

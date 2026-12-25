@@ -1,0 +1,41 @@
+# Keeps the 60 full run files for good, because GitHub deletes the originals after 90 days. It trains nothing.
+# It starts when a branch called save/... is pushed, checks every file and puts them all in one Release.
+name: Save run files
+on:
+  push:
+    branches: ['save/**']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  save:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.24.0
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: 51606811242
+          github-token: ${{ github.token }}
+          path: v6-runs
+      - name: Check every file against RUNLOG.md, then save
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q origin results/v6
+          git show FETCH_HEAD:RUNLOG.md > "$RUNNER_TEMP/runlog.md"
+          node -e '
+            const fs = require("fs"), crypto = require("crypto"), log = fs.readFileSync(process.argv[1], "utf8"); let good = 0;
+            for (const r of require("./experiment.js").list("full")) {
+              const { ms, ...rest } = JSON.parse(fs.readFileSync(`v6-runs/${r.name}/run.json`, "utf8"));
+              const f = crypto.createHash("sha256").update(JSON.stringify(rest)).digest("hex").slice(0, 16);
+              if (log.split("\n").some(l => l.startsWith(`| ${r.condition} | ${r.seed} | ${r.limit} |`) && l.includes(`| ${f} |`))) good++; else console.log("Does not match RUNLOG.md: " + r.name);
+            }
+            console.log(`${good} of 60 files match their fingerprint in RUNLOG.md`); if (good !== 60) process.exit(1);' "$RUNNER_TEMP/runlog.md"
+          zip -q -r v6-runs.zip v6-runs
+          sha256sum v6-runs.zip
+          gh release create v6-runs v6-runs.zip --target 53c3973b880521ac4715f62dc3d6f48641a74381 --title "Full files of the 60 runs (rules version 6)" \
+            --notes "The complete saved state of each of the 60 runs: conditions A to F, seeds 1 to 10, 150 rounds. Every file was checked against its fingerprint in RUNLOG.md. PLAN.md explains the conditions. This is a simplified game with invented numbers."
