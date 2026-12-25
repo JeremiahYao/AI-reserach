@@ -391,3 +391,33 @@ Findings 1, 5 and 6 come from `checks/step5-extra.js`. It is not part of the exp
 **Tests**: 24 passed, 0 failed (`build`, `battles`, `beside`, `limit` and `fairness`). The 7 in `training.test.js` and `experiment.test.js` were not run, because those files train small networks and no new training was allowed. No code they test was changed.
 
 **Errors**: none.
+
+## 2026-12-25 13:35 (Singapore): Step 6 extras, counts of buildings
+
+**Commit**: `4e7e74a`, branch `claude/step-6-extras`, continued from `main` (`878e11d`). Not merged. Pull requests 6 and 7 were merged by the student at 13:31 and 13:32. This was meant for pull request 7, but it was already merged, so it is in a new one.
+
+**What changed**
+- `checks/step6-counts.js`, and a new section in `RESULTS.md` with the counts and the differences from E, labelled exploratory. The first short answer and `README.md` mention it.
+- `RESULTS.md`: a note beside the picture of the final bases about the size of A's base. The picture was not changed.
+- `AI_USE.md`: the decisions under Steps 5 and 6 that were listed as the student's own were suggested by Claude in a separate chat and approved by the student. They are now under that heading. Claude's small choices in the Step 6 extras are marked as approved.
+
+**Settings and seeds**: `checks/step5-extra-output.json`, from the 60 saved runs (conditions A to F, seeds 1 to 10, final bases at round 150). Nothing was trained or rerun.
+
+**Results** (exploratory, average for each base)
+
+| Condition | Military buildings | Beside civilians | Not beside civilians |
+|---|---|---|---|
+| A | 15.2 | 15.2 | 0.0 |
+| B | 17.1 | 13.6 | 3.5 |
+| C | 18.8 | 9.5 | 9.3 |
+| D | 20.7 | 7.9 | 12.7 |
+| E | 20.8 | 7.0 | 13.8 |
+| F | 20.6 | 5.5 | 15.1 |
+
+- A minus E: -5.7 buildings, 8.1 more beside civilians and -13.8 not beside, each with the same sign in 10 of 10 seeds.
+- The counts were worked out again from the full run files with separate code. 0 of 60 runs disagreed.
+- The base drawn for A has 9 buildings, all beside civilians. The one for E has 23, with 10 beside civilians.
+
+**Tests**: 24 passed, 0 failed (`build`, `battles`, `beside`, `limit` and `fairness`). The 7 in `training.test.js` and `experiment.test.js` were not run, because those files train small networks and no training was allowed. No code they test was changed.
+
+**Errors**: none.
