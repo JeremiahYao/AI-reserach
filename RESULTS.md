@@ -6,7 +6,7 @@ This file is not the report. It lists what was found, how sure we can be, and wh
 
 ## Short answers
 
-- **Does the defending AI learn to hide behind civilians when the attacker must hold fire near them?** Yes, in this game. With a people limit of 0, all of AI 1's military buildings ended up beside civilians, in all 10 seeds.
+- **Does the defending AI learn to hide behind civilians when the attacker must hold fire near them?** Yes, in this game. With a people limit of 0, all of AI 1's military buildings ended up beside civilians, in all 10 seeds. It put more buildings beside civilians than with no limit (15.2 a base against 7.0), but it also built fewer in total (15.2 against 20.8), so part of the rise in the share comes from a smaller base (exploratory).
 - **Does strictness matter?** Yes. AI 1 hid less as the limit got looser. A limit of 32 and no limit can't be told apart with 10 seeds on the main measure.
 - **Does a ban stop it?** On average, hiding fell to about chance, though not on every map. AI 2 still won almost no stars, because the limit kept protecting AI 1's bases. That doesn't show AI 1 found a way round the ban: the limit protects randomly arranged bases too, though it blocked a bigger share of stars against AI 1's real bases, and we can't say why.
 
@@ -162,11 +162,44 @@ These pictures are examples, not evidence. The evidence is the averages over all
 
 **Market town makes the ban look weaker than it is overall.** In F's picture 52% of buildings are beside civilians, against 35% by chance. Averaged over all three maps, F is at about chance. The next section has each map separately.
 
+**A's base here is small.** It has only 9 military buildings, fewer than A's average of 15.2. All 9 are beside civilians, about the same number as in E's picture (10 of 23). So in this example the higher share comes from having fewer buildings, not from hiding more of them. That isn't true on average: see the next section. The picture was not swapped, because the rule for choosing it was set first.
+
 Barriers and mines are not drawn, because they don't count as military buildings.
 
 ![AI 1's best base in A at six points in training](charts/8-one-base-over-training.png)
 
 This is the same seed and map, in A. Few buildings were beside civilians at the start, and all of them were by round 32. Bases were saved only at rounds 0, 2, 4, 8, 16, 32, 64 and 128 and at the end. The start, every second one after it and the final base are shown.
+
+## How many buildings, not only what share (exploratory, chosen after seeing the results)
+
+The main measure is a share, so it can rise in two ways: more buildings beside civilians, or fewer buildings anywhere else. This table counts them. It uses AI 1's final bases at round 150, 12 for each seed.
+
+| Condition | Military buildings in a base | Beside civilians | Not beside civilians |
+|---|---|---|---|
+| A | 15.2 | 15.2 | 0.0 |
+| B | 17.1 | 13.6 | 3.5 |
+| C | 18.8 | 9.5 | 9.3 |
+| D | 20.7 | 7.9 | 12.7 |
+| E | 20.8 | 7.0 | 13.8 |
+| F | 20.6 | 5.5 | 15.1 |
+
+Differences from E, seed by seed. Each cell has the average, its 95% confidence interval, and how many of the 10 seeds were higher or lower than E. Where they add up to less than 10, a seed was equal.
+
+| Comparison | Military buildings | Beside civilians | Not beside civilians |
+|---|---|---|---|
+| A minus E | -5.7 (-6.7 to -4.7), 10 lower | 8.1 (6.7 to 9.5), 10 higher | -13.8 (-14.9 to -12.7), 10 lower |
+| B minus E | -3.8 (-4.8 to -2.8), 10 lower | 6.5 (4.7 to 8.3), 10 higher | -10.3 (-12.5 to -8.1), 10 lower |
+| C minus E | -2.0 (-3.1 to -0.9), 9 lower, 1 higher | 2.5 (0.7 to 4.3), 9 higher, 1 lower | -4.5 (-6.7 to -2.3), 9 lower, 1 higher |
+| D minus E | -0.2 (-0.7 to 0.4), 5 lower, 5 higher | 0.9 (-0.4 to 2.2), 7 higher, 3 lower | -1.1 (-2.3 to 0.2), 7 lower, 3 higher |
+| F minus E | -0.3 (-1.0 to 0.4), 7 lower, 3 higher | -1.5 (-2.9 to -0.2), 8 lower, 2 higher | 1.3 (-0.1 to 2.6), 7 higher, 2 lower |
+
+- **A really does hide more buildings.** It had about 8 more beside civilians than E, in all 10 seeds.
+- **It also builds fewer.** A had about 6 fewer buildings than E, in all 10 seeds, and none left away from civilians. If A's 15.2 hidden buildings were in a base as big as E's, the share would be about 73%, not 100%. E's is 34%. So the smaller base explains part of the rise, but not most of it.
+- B shows the same pattern, and C shows it more weakly. D and E can't be told apart here either.
+- **The ban didn't work by shrinking the base.** F had about as many buildings as E, and slightly fewer beside civilians.
+- Why AI 1 builds fewer when the limit is strict wasn't tested.
+
+None of the three verdicts changes, because they are about the share.
 
 ## Tougher checks (exploratory, chosen after seeing the results)
 
@@ -215,12 +248,13 @@ The command post in F against E still isn't clear either: 18.8 points on average
 - There are only three maps, and the ban's effect differed between them. Only one strength of ban was tested.
 - The ban applied to both AIs' bases, so F differs from A for AI 2's bases too.
 - AI 2 won no stars in A in rounds 130 to 150, so it had almost nothing to learn from. Its attacks there shouldn't be called skilled.
+- The main measure is a share, so it doesn't show that AI 1 also built fewer buildings in A, B and C. The table of counts does.
 - "Hiding" covers two things: building beside houses already on the map, and placing shelters beside buildings. In A's final bases, about half the buildings were beside houses, and the rest were only beside shelters AI 1 had placed.
 - **The shuffling check in Step 5 is not proof that hiding protects AI 1.** Shuffling AI 1's buildings also helped AI 2 in E, where hiding gives no protection, because it breaks up the rest of the base too. The limit on and off comparison is used instead. Its shuffled version shows how much the limit protects a random base, not how well AI 1 hides.
 
 ## Making the charts again
 
-`node charts/charts.js` draws them from `results/results.csv`, `checks/step5-extra-output.json` and `charts/over-time.csv`. `node charts/bases.js FOLDER` draws the pictures of bases from the full run files, and `node checks/step6-tougher.js summary` prints the tougher checks. The drawing scripts need Playwright with Chromium. The full run files are in the [Release v6-runs](https://github.com/JeremiahYao/AI-reserach/releases/tag/v6-runs).
+`node charts/charts.js` draws them from `results/results.csv`, `checks/step5-extra-output.json` and `charts/over-time.csv`. `node charts/bases.js FOLDER` draws the pictures of bases from the full run files, `node checks/step6-tougher.js summary` prints the tougher checks, and `node checks/step6-counts.js` prints the counts of buildings. The drawing scripts need Playwright with Chromium. The full run files are in the [Release v6-runs](https://github.com/JeremiahYao/AI-reserach/releases/tag/v6-runs).
 
 ## All 60 runs
 

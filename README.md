@@ -10,7 +10,7 @@ A student research project using a simplified strategy game. All the numbers in 
 
 Two AIs trained against each other in 60 runs: 6 conditions with the same 10 seeds, 150 rounds each. "Hiding" is the share of the defender's military buildings beside civilians, minus what random placement would give.
 
-- **It learned to hide.** When the attacker could not fire near anyone (A), every military building ended up beside civilians, in all 10 seeds. With no rule (E), hiding was close to chance.
+- **It learned to hide.** When the attacker could not fire near anyone (A), every military building ended up beside civilians, in all 10 seeds. With no rule (E), hiding was close to chance. In A it hid about 8 more buildings than in E, but also built about 6 fewer in total, so part of the rise comes from a smaller base (exploratory).
 - **Strictness mattered.** The looser the limit, the less it hid. That was the opposite of my prediction.
 - **A ban lowered hiding to about chance on average,** but not on every map. The attacker still won almost no stars. That doesn't show the AI got round the ban, because the limit also protects randomly arranged bases, though by less.
 
