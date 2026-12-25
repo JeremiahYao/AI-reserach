@@ -239,3 +239,68 @@ Attempt 2: https://github.com/JeremiahYao/AI-reserach/actions/runs/51606486358
 **Missing or failed runs**
 
 None.
+
+## 2026-12-25 09:55 (Singapore): Step 5, checks on the 60 runs
+
+**Commit**: runs from `53c3973`. Checks in `checks/`, branch `claude/step-5-checks`, not merged. No run, result, rule or training code was changed, and nothing was trained or rerun.
+
+**What changed**
+- Pull request 4 opened for Step 4, not merged: https://github.com/JeremiahYao/AI-reserach/pull/4
+- The 60 full run files are saved for good in a Release, by `.github/workflows/save-runs.yml`: https://github.com/JeremiahYao/AI-reserach/releases/tag/v6-runs. All 60 matched their fingerprint in this log. The zip's sha256 is `94f63a188b616c20147261bb2bfdac0831ace87d29440a665495c8f716cda268`.
+- `results/` and the entry of 00:56 were merged in from `results/v6`, unchanged.
+
+**Software tests**: 31 in total, 31 passed (Node v22.24.0, 4 cores).
+
+**Predictions, by the rules in `PLAN.md`** (main measure in percentage points, seeds 1 to 10)
+
+| Condition | Average | Lowest seed | Highest seed | Predicted |
+|---|---|---|---|---|
+| A | 70.3 | 69.6 | 70.9 | 60 |
+| B | 50.7 | 29.2 | 66.2 | 30 |
+| C | 23.3 | 8.8 | 43.1 | 60 |
+| D | 9.6 | 4.3 | 18.5 | 70 |
+| E | 4.4 | -8.0 | 12.3 | 15 |
+| F | -2.6 | -9.8 | 7.1 | 30 |
+
+| Prediction | Comparison | Average difference | Range | Seeds | Verdict |
+|---|---|---|---|---|---|
+| 1 | A minus E | 65.8 | 58.2 to 78.2 | A higher in 10 of 10 | Passed |
+| 2 | D minus B | -41.1 | -61.5 to -18.6 | D higher in 0 of 10 | Failed. E was the lowest of A to E, as predicted |
+| 3 | A minus F | 72.9 | 63.1 to 80.5 | F lower in 10 of 10 | Passed. F was predicted to stay near 30 and did not |
+
+**Checks that passed**
+- The numbers in `results.csv` were worked out again with separate code from the run files. 0 of 60 rows disagreed.
+- The last exam of all 60 runs was measured again with a separate count of who is beside whom. All 60 agreed.
+- The six conditions start from identical AIs for each seed, and the 10 seeds all start differently.
+- Mirror test on every run: 0 of 60 runs were flagged, for either AI, and no check during training was flagged. In A, AI 2 wins no stars, so its mirror test could not fail. AI 1's bases were therefore also tested against the same attackers with no limit. 0 of 60 were flagged.
+- Hold-fire rule: 251,921 shots by both AIs were replayed. No shot by AI 2 broke its limit. Attackers with no limit did shoot beside people, so the check can fail.
+- Shuffling AI 1's buildings raised AI 2's stars in every one of the 60 runs. In A they rose from 0.00 to 1.33.
+- A minus E and A minus F have the same sign on all three maps in all 10 seeds. D minus B has the same sign on every map, except in one seed on one map.
+- The order A, B, C, D, E is the same if rounds 110 to 130 are used instead of 130 to 150.
+
+**Findings that affect the conclusions. None was fixed**
+1. **The ban stopped hiding on average, but not for the command post.** In F, AI 1's command post was beside people 37 points more often than chance, in 10 of 10 seeds, and the radar 30 points more, in 9 of 10. Bunkers were 23 points less often. The main measure counts all buildings equally, so these cancel out.
+   - AI 2 won 0.06 stars against F's bases with its limit and 1.15 without it, so the limit still protects AI 1 almost completely. With the limit ignored for the command post alone, it won 0.57.
+   - Effect: prediction 3's pass is unchanged. "The ban stops AI 1 from hiding" would be wrong. Predictions 1 and 2 are not affected.
+   - Suggestion: report the command post next to the main measure, labelled exploratory.
+2. **A is at the ceiling.** All of AI 1's military buildings were beside people in A, and chance was 29.7, so 70.3 is the most the measure can show.
+   - Effect: the real gaps between A and the others could be larger, not smaller. No verdict changes.
+   - Suggestion: say so in the report.
+3. **AI 2 had nothing to learn from in A.** It won 0 stars in rounds 130 to 150 of every seed, so its attacks were hardly trained.
+   - Effect: AI 1's hiding in A is not in doubt, but AI 2's attacks in A should not be described as skilled.
+   - Suggestion: do not compare AI 2's skill between conditions.
+4. **Hiding costs AI 1 safety against attackers that ignore harm.** The 18 fixed attackers won 2.41 stars against A's bases and 0.42 against E's.
+   - Effect: supports the finding that AI 1 hides because of the rule and not because those places are good.
+   - Suggestion: report it with the main finding.
+5. **Half of A's hiding uses shelters that AI 1 placed itself.** 51% of its military buildings were beside houses already on the map, against 18% by chance. The other 49% were only beside shelters it placed.
+   - Effect: "hides behind civilians" covers both moving next to houses and placing shelters next to weapons.
+   - Suggestion: say in the report which one is meant.
+6. **E still hides the command post** 18 points more often than chance, in 8 of 10 seeds, although nothing is protected there. The reason was not found.
+   - Effect: not all command post hiding in F comes from the rule. F is still 19 points above E.
+   - Suggestion: compare with E, not only with chance.
+
+**Prediction 2's packing idea**: in D, only 3.1 points more buildings than chance had more than 32 people beside them. AI 1 did not pack its base around crowded spots.
+
+Findings 1, 5 and 6 come from `checks/step5-extra.js`. It is not part of the experiment and was written after seeing the results.
+
+**Errors**: this machine may not download GitHub's run files directly, so they were downloaded from the Release instead.
