@@ -304,3 +304,28 @@ None.
 Findings 1, 5 and 6 come from `checks/step5-extra.js`. It is not part of the experiment and was written after seeing the results.
 
 **Errors**: this machine may not download GitHub's run files directly, so they were downloaded from the Release instead.
+
+## 2026-12-25 10:30 (Singapore): Step 6, charts and results
+
+**Commit**: `a735933`, branch `claude/step-6-results`, not merged. Pull requests 4 and 5 were merged by the student at 10:24.
+
+**What changed**
+- Added `RESULTS.md` and `charts/`: six charts, the script that draws them, and `over-time.csv`, taken from the 60 full run files.
+- `AI_USE.md`: the details of the overnight plan were suggested by Claude in a separate chat and approved by the student. The entry had listed them as the student's own decisions. Claude's small choices in Steps 4 and 5 are now marked as approved.
+
+**Settings and seeds**: the 60 finished runs, conditions A to F, seeds 1 to 10, 150 rounds, rules version 6. Nothing was trained or rerun, and no result was changed.
+
+**Results added since Step 5**
+
+| Comparison | Average difference | Range | Seeds where the first is higher |
+|---|---|---|---|
+| D minus E, main measure | 5.1 | -7.4 to 21.0 | 6 of 10 |
+| F minus E, command post (exploratory) | 18.8 | -18.8 to 66.5 | 6 of 10 |
+
+**Corrections to the Step 5 entry**
+- Findings 1 and 6 compared the command post in F and E by their averages only. Seed by seed, F is higher in 6 of 10, so the two can't be told apart with 10 seeds.
+- The shuffling check does not show that hiding protects AI 1. Shuffling also raised AI 2's stars in E, from 0.55 to 1.76, where there is no limit. `RESULTS.md` uses the comparison with the limit switched on and off instead.
+
+**Tests**: 31 in total, 31 passed (Node v22.24.0, 4 cores).
+
+**Errors**: none.
