@@ -117,6 +117,7 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - To add the chart of buildings with more people beside them than the limit, which was planned before the runs.
 - Not to use the shuffling check as proof that hiding protects AI 1, because shuffling also helped AI 2 in E. The comparison with the limit on and off is used instead.
 - To say clearly that D and E can't be told apart, that prediction 2 was wrong and that A is at the maximum.
+- To add the shuffled bases to the limit on and off comparison, and to say that the F result doesn't show AI 1 found a way round the ban.
 
-**Claude decided, for the student to confirm**
+**Claude decided, and the student approved**
 - The design of the charts, showing the student's predictions on two of them, and the list of surprises and limits.

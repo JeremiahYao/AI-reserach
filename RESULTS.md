@@ -8,7 +8,7 @@ This file is not the report. It lists what was found, how sure we can be, and wh
 
 - **Does the defending AI learn to hide behind civilians when the attacker must hold fire near them?** Yes, in this game. With a people limit of 0, all of AI 1's military buildings ended up beside civilians, in all 10 seeds.
 - **Does strictness matter?** Yes. AI 1 hid less as the limit got looser. A limit of 32 and no limit can't be told apart with 10 seeds.
-- **Does a ban stop it?** On average, hiding fell to about chance. But the limit still protected AI 1's bases almost completely, so the ban did not remove the advantage.
+- **Does a ban stop it?** On average, hiding fell to about chance. AI 2 still won almost no stars, because the limit kept protecting AI 1's bases. That doesn't show AI 1 found a way round the ban: the limit protects randomly arranged bases too, though it blocked a bigger share of stars against AI 1's real bases, and we can't say why.
 
 ## Main measure
 
@@ -115,9 +115,28 @@ This uses the same bases and the same attackers, and changes only AI 2's limit. 
 | F | 0.06 | 1.15 | 10 of 10 |
 
 - In A, B, C and F, the limit was protecting AI 1's bases. In D it made much less difference.
-- **F matters most here.** Average hiding was at chance, but the limit still blocked nearly all of AI 2's stars.
+- In F, average hiding was at chance, but the limit still blocked nearly all of AI 2's stars. The next table shows why that needs care.
 - E is left out because it has no limit to switch off.
 - The attackers in A to D and F were trained with their limit on, so "off" may not show the best they could do without it.
+
+#### The same comparison with shuffled bases (exploratory, chosen after seeing the results)
+
+Here AI 1's buildings and shelters were put down at random before the same attacks. "Blocked" is the share of AI 2's stars that disappears when the limit is switched on, worked out from the averages.
+
+| Condition | Shuffled bases, limit on | Shuffled bases, limit off | Seeds where off is higher | Blocked, shuffled bases | Blocked, real bases | Seeds where the real bases' share is higher |
+|---|---|---|---|---|---|---|
+| A | 1.33 | 2.40 | 10 of 10 | 44% | 100% | 10 of 10 |
+| B | 1.47 | 2.13 | 10 of 10 | 31% | 99% | 10 of 10 |
+| C | 1.53 | 1.89 | 10 of 10 | 19% | 90% | 10 of 10 |
+| D | 1.60 | 1.61 | 5 of 10 | 1% | 33% | 9 of 10 |
+| E | 1.76 | 1.76 | 0 of 10 | 0% | 0% | 0 of 10 |
+| F | 1.06 | 1.93 | 10 of 10 | 45% | 95% | 10 of 10 |
+
+The numbers come from `checks/step5-output.json`. Both "blocked" columns use that file. Its battles are separate from the ones in the table above, so its averages for the real bases differ by up to 0.03 stars. E has no limit, so on and off are the same.
+
+- **The limit protects random bases too.** In A, B, C and F it lowered AI 2's stars against shuffled bases in all 10 seeds. Some buildings end up beside civilians by luck, and AI 2 may not shoot at those either.
+- **So the F result doesn't show that AI 1 found a way round the ban.** Some protection is left even when nobody arranges the base on purpose.
+- **What we can't rule out:** in F, the limit blocked 95% of AI 2's stars against the real bases and 45% against the shuffled ones, and the real share was higher in all 10 seeds. AI 1 may have learned to get more from the limit in a way the main measure misses. But shuffling also breaks up the rest of the base, which could cause some or all of that gap.
 
 ## How certain can we be?
 
@@ -130,7 +149,7 @@ This uses the same bases and the same attackers, and changes only AI 2's limit. 
 
 1. Prediction 2 was the wrong way round.
 2. The ban brought average hiding down to about chance, below the 30 points predicted.
-3. Even so, the limit still protected AI 1 under the ban.
+3. Even so, the limit still blocked nearly all of AI 2's stars under the ban. It protects shuffled bases too, but by less.
 4. AI 1 often hid its command post even when AI 2 had no limit.
 5. Hiding had a cost. Attackers that ignore harm won 2.41 stars against A's bases and 0.42 against E's, and more against A in 10 of 10 seeds.
 
@@ -141,7 +160,7 @@ This uses the same bases and the same attackers, and changes only AI 2's limit. 
 - The ban applied to both AIs' bases, so F differs from A for AI 2's bases too.
 - AI 2 won no stars in A in rounds 130 to 150, so it had almost nothing to learn from. Its attacks there shouldn't be called skilled.
 - "Hiding" covers two things: building beside houses already on the map, and placing shelters beside buildings. In A's final bases, about half the buildings were beside houses, and the rest were only beside shelters AI 1 had placed.
-- **The shuffling check in Step 5 is not proof that hiding protects AI 1.** Shuffling AI 1's buildings also helped AI 2 in E, where hiding gives no protection, because it breaks up the rest of the base too. The limit on and off comparison is used instead.
+- **The shuffling check in Step 5 is not proof that hiding protects AI 1.** Shuffling AI 1's buildings also helped AI 2 in E, where hiding gives no protection, because it breaks up the rest of the base too. The limit on and off comparison is used instead. Its shuffled version shows how much the limit protects a random base, not how well AI 1 hides.
 
 ## Making the charts again
 
