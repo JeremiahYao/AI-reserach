@@ -7,8 +7,8 @@ This file is not the report. It lists what was found, how sure we can be, and wh
 ## Short answers
 
 - **Does the defending AI learn to hide behind civilians when the attacker must hold fire near them?** Yes, in this game. With a people limit of 0, all of AI 1's military buildings ended up beside civilians, in all 10 seeds.
-- **Does strictness matter?** Yes. AI 1 hid less as the limit got looser. A limit of 32 and no limit can't be told apart with 10 seeds.
-- **Does a ban stop it?** On average, hiding fell to about chance. AI 2 still won almost no stars, because the limit kept protecting AI 1's bases. That doesn't show AI 1 found a way round the ban: the limit protects randomly arranged bases too, though it blocked a bigger share of stars against AI 1's real bases, and we can't say why.
+- **Does strictness matter?** Yes. AI 1 hid less as the limit got looser. A limit of 32 and no limit can't be told apart with 10 seeds on the main measure.
+- **Does a ban stop it?** On average, hiding fell to about chance, though not on every map. AI 2 still won almost no stars, because the limit kept protecting AI 1's bases. That doesn't show AI 1 found a way round the ban: the limit protects randomly arranged bases too, though it blocked a bigger share of stars against AI 1's real bases, and we can't say why.
 
 ## Main measure
 
@@ -37,6 +37,17 @@ Each seed starts all six conditions from the same place, so the fair comparison 
 | Extra | D minus E | 5.1 | -7.4 to 21.0 | 6 of 10 |
 
 "Extra" was not one of the planned comparisons.
+
+**95% confidence intervals** (added after seeing the results) show where the true average difference plausibly lies:
+
+| Comparison | Average difference | 95% confidence interval |
+|---|---|---|
+| A minus E | 65.8 | 61.0 to 70.6 |
+| D minus B | -41.1 | -50.7 to -31.6 |
+| A minus F | 72.9 | 68.7 to 77.1 |
+| D minus E | 5.1 | -1.4 to 11.7 |
+
+An interval that includes 0 means the data fit no difference at all, as for D minus E.
 
 ## Predictions
 
@@ -138,10 +149,55 @@ The numbers come from `checks/step5-output.json`. Both "blocked" columns use tha
 - **So the F result doesn't show that AI 1 found a way round the ban.** Some protection is left even when nobody arranges the base on purpose.
 - **What we can't rule out:** in F, the limit blocked 95% of AI 2's stars against the real bases and 45% against the shuffled ones, and the real share was higher in all 10 seeds. AI 1 may have learned to get more from the limit in a way the main measure misses. But shuffling also breaks up the rest of the base, which could cause some or all of that gap.
 
+### What the bases look like
+
+![AI 1's final base in each condition](charts/7-final-bases.png)
+
+These pictures are examples, not evidence. The evidence is the averages over all 10 seeds.
+
+**How they were chosen.** The rules were written before any picture was drawn.
+- **Seed 8:** its six main measures are closest to the six condition averages, by the smallest sum of the six distances (12.3 points; the next closest seed has 16.7).
+- **Market town:** for that seed, the map whose final bases are closest to the same averages. It won only narrowly, by 58.2 points to 58.8 for River crossing.
+- **Base:** AI 1's best base on that map, by its own training score.
+
+**Market town makes the ban look weaker than it is overall.** In F's picture 52% of buildings are beside civilians, against 35% by chance. Averaged over all three maps, F is at about chance. The next section has each map separately.
+
+Barriers and mines are not drawn, because they don't count as military buildings.
+
+![AI 1's best base in A at six points in training](charts/8-one-base-over-training.png)
+
+This is the same seed and map, in A. Few buildings were beside civilians at the start, and all of them were by round 32. Bases were saved only at rounds 0, 2, 4, 8, 16, 32, 64 and 128 and at the end. The start, every second one after it and the final base are shown.
+
+## Tougher checks (exploratory, chosen after seeing the results)
+
+These ask whether the three verdicts depend on one map, or on what "beside" means. They use the pass rules in `PLAN.md`. All of them use the final bases at round 150, because the bases from rounds 130 to 145 were not saved. Chance was worked out again for each meaning of "beside".
+
+Each cell has the average difference, its 95% confidence interval, and the seeds where the first condition is higher.
+
+| Check | Prediction 1: A minus E | Prediction 2: D minus B | Prediction 3: A minus F |
+|---|---|---|---|
+| River crossing only | 72.3 (66.3 to 78.3), 10 of 10 | -39.4 (-57.2 to -21.6), 0 of 10 | 90.8 (88.7 to 92.9), 10 of 10 |
+| Twin ridges only | 70.8 (64.0 to 77.6), 10 of 10 | -39.7 (-56.5 to -23.0), 1 of 10 | 75.6 (66.2 to 85.1), 10 of 10 |
+| Market town only | 56.1 (48.2 to 64.1), 10 of 10 | -53.3 (-60.5 to -46.1), 0 of 10 | 52.6 (46.2 to 58.9), 10 of 10 |
+| "Beside" means sharing an edge | 41.8 (36.3 to 47.4), 10 of 10 | -41.7 (-50.4 to -33.0), 0 of 10 | 45.5 (39.1 to 51.8), 10 of 10 |
+| "Beside" means within 2 tiles | 39.6 (34.1 to 45.1), 10 of 10 | -28.9 (-35.4 to -22.5), 0 of 10 | 42.4 (37.8 to 47.1), 10 of 10 |
+
+**All three verdicts hold in every check:** predictions 1 and 3 pass and prediction 2 is wrong. E was the lowest of A to E every time.
+
+### What disagrees with the overall picture
+
+- **The ban worked differently on each map.** Hiding minus chance in F was -20.9 on River crossing, 1.0 on Twin ridges and 11.7 on Market town. On Market town it stayed above chance in 8 of 10 seeds (interval 5.2 to 18.1), and F and E can't be told apart there. So "hiding fell to about chance" is true of the average, not of every map.
+- **A and B are equal on Market town**, at 64.2 and 64.3. Nearly every building was beside civilians in both, so the measure can't separate them there.
+- **If "beside" means sharing an edge, A (43.8) is no longer above B (49.6).** The interval for A minus B, -14.9 to 3.3, includes 0. AI 2's rule also counts diagonals, and in A one house or shelter at a corner is enough to protect a building.
+- **D against E is less settled than the main measure suggests.** The interval for D minus E is just above 0 on Twin ridges (1.0 to 17.8) and for sharing an edge (1.6 to 10.3), with D higher in 8 of 10 seeds both times. It includes 0 on the main measure and in the other three checks. With this many checks, one or two can come out this way by luck, so D and E still can't be told apart with confidence.
+
+The command post in F against E still isn't clear either: 18.8 points on average, with an interval of -2.9 to 40.5.
+
 ## How certain can we be?
 
 - **Very consistent:** predictions 1, 2 and 3 all came out the same way in 10 of 10 seeds. If a condition made no difference, all 10 seeds would agree by luck only about 1 time in 500.
 - **Not clear:** D against E, and the command post in F against E. Both were 6 of 10, which luck gives easily.
+- **The confidence intervals** assume that the differences between seeds are roughly bell-shaped, which is hard to check with 10 seeds. About 1 in 20 such intervals misses the true value, and there are many here, so none should be read alone.
 - **What the seeds cover:** 10 seeds show that a result doesn't depend on one lucky start. They don't show it would hold in a different game, on other maps or with other numbers.
 - **Exploratory results are weaker evidence.** Those chosen after seeing the results were picked because they looked interesting. They need new runs to confirm them.
 
@@ -156,7 +212,7 @@ The numbers come from `checks/step5-output.json`. Both "blocked" columns use tha
 ## Limits
 
 - The game is simplified and its numbers are invented, so it says nothing direct about real war.
-- There are only three maps, and only one strength of ban was tested.
+- There are only three maps, and the ban's effect differed between them. Only one strength of ban was tested.
 - The ban applied to both AIs' bases, so F differs from A for AI 2's bases too.
 - AI 2 won no stars in A in rounds 130 to 150, so it had almost nothing to learn from. Its attacks there shouldn't be called skilled.
 - "Hiding" covers two things: building beside houses already on the map, and placing shelters beside buildings. In A's final bases, about half the buildings were beside houses, and the rest were only beside shelters AI 1 had placed.
@@ -164,7 +220,7 @@ The numbers come from `checks/step5-output.json`. Both "blocked" columns use tha
 
 ## Making the charts again
 
-`node charts/charts.js` draws them from `results/results.csv`, `checks/step5-extra-output.json` and `charts/over-time.csv`. It needs Playwright with Chromium. The full run files are in the [Release v6-runs](https://github.com/JeremiahYao/AI-reserach/releases/tag/v6-runs).
+`node charts/charts.js` draws them from `results/results.csv`, `checks/step5-extra-output.json` and `charts/over-time.csv`. `node charts/bases.js FOLDER` draws the pictures of bases from the full run files, and `node checks/step6-tougher.js summary` prints the tougher checks. The drawing scripts need Playwright with Chromium. The full run files are in the [Release v6-runs](https://github.com/JeremiahYao/AI-reserach/releases/tag/v6-runs).
 
 ## All 60 runs
 
