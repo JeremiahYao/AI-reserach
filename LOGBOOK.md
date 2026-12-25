@@ -22,3 +22,30 @@ It was only one run, so another random start might turn out differently.
 There wasnt a proper comparison either, because i did not run the setup without the hold-fire rule, so cannot be sure that the rule caused the hiding.
 I also asked how strictness matters and whether a ban works. The pilot tested neither.
 AI 2 had two rules at once, and some of AI 1's attacks were still a little cautious.
+
+Why did you write your predictions, and what would prove them wrong, before the runs started?
+Because it would be easy to say that i predicted that after the results were shown
+
+GitHub marked the first test green even though it had failed. What does that teach you about checking results?
+Green only meant that every step ran without crashing. It didn't mean the steps did the right thing: the results file had no values in it.
+
+Why does it matter that GitHub's machine and mine gave the same fingerprint?
+The fingerprint is a short code made from all the numbers in a run. If even one number changes, the code changes. A match means both computers got exactly the same run, so the machine isn't affecting your results and anyone can repeat them. It doesn't prove the code is right, only that it's repeatable.
+
+1. Why could the old rule reward harming people first?
+The old rule counted only the people still unharmed near a target. Once enough of them were harmed, the building became legal to shoot, so harming people could unlock targets. The new rule counts who was there at the start, so harming people never helps.
+
+2. Why are two rules hard to explain?
+AI 2 had a reason to hold fire and also lost points for harm. If AI 1 hid more, which one caused it? Even with no hold-fire rule, the lost points could still make hiding pay off, so condition E wouldn't be a fair comparison.
+
+3. Why is 32 still strict for missiles?
+Each house or shelter holds 8 people, so going over 32 takes 5 of them.
+
+Normal weapons count people within one tile, an area of 9 tiles. Fitting 5 homes in there is rare.
+Missiles also count everyone in the blast, about 37 tiles. Fitting 5 homes in there is much easier.
+
+25 December, 9.38 am, before looking at any results:
+Prediction 1: I'm 60% sure, because my reasoning was in A, AI 2 can't shoot near anyone, so AI 1 can use civilians as protection. In E, civilians give no cover, so there's little reason to hide.
+Prediction 2: I'm 50% sure, because my reasoning is that when a building needs more people beside it, AI 1 packs its base tightly around a few crowded spots, so nearly everything ends up beside people. B is lower because having 2 homes beside a building often happens by luck.
+Prediction 3: I'm 40% sure, because i am not sre what the AI will think, if the lost points are worth it and even if there is a loophole it can exploit
+The one I'm least sure of is 3
