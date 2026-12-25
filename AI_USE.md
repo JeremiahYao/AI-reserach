@@ -99,7 +99,7 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - `checks/step5.js`, `checks/step5-extra.js` and `.github/workflows/save-runs.yml`.
 - The list of findings in `RUNLOG.md`, with their possible effects and suggestions.
 
-**The student decided**
+**Claude suggested in a separate chat, and the student approved**
 - To save the full run files in a GitHub Release.
 - That nothing found in Step 5 would be fixed or rerun, only logged.
 - To let Claude finish Step 5 on 25 December 2026 without stopping for approval.
@@ -112,7 +112,7 @@ Claude wrote the original game from my ideas, I ran the pilot.
 **Claude wrote**
 - `charts/charts.js`, the six charts and `RESULTS.md`. `RESULTS.md` is a list of findings, not the report.
 
-**The student decided**
+**Claude suggested in a separate chat, and the student approved**
 - To show the command post beside the main measure, labelled exploratory, and to compare it with E as well as with chance.
 - To add the chart of buildings with more people beside them than the limit, which was planned before the runs.
 - Not to use the shuffling check as proof that hiding protects AI 1, because shuffling also helped AI 2 in E. The comparison with the limit on and off is used instead.
@@ -128,11 +128,12 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - Pictures of AI 1's final bases in A to F for the same seed and map, choosing the seed closest to the averages, and one base from A over training.
 - The tougher checks: each map separately, two other meanings of "beside", and 95% confidence intervals, all labelled as chosen after seeing the results.
 - A README of under one page, and what it should cover.
+- The count of buildings in each condition, how many are beside civilians, and the differences from E. Also the note that A's base in the picture is small.
 
 **Claude wrote**
-- `charts/bases.js`, `checks/step6-tougher.js`, the two pictures, the new sections of `RESULTS.md` and `README.md`.
+- `charts/bases.js`, `checks/step6-tougher.js`, `checks/step6-counts.js`, the two pictures, the new sections of `RESULTS.md` and `README.md`.
 
-**Claude decided, for the student to confirm**
+**Claude decided, and the student approved**
 - "Closest overall" means the smallest sum of the six distances from the averages.
 - The rule for choosing the map, and which rounds of training to show.
 - "Within 2 tiles" includes diagonals.
