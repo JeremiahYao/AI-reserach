@@ -166,3 +166,76 @@ Attempt 2: https://github.com/JeremiahYao/AI-reserach/actions/runs/51606486358
 - Results will be pushed to the branch `results/v6`.
 
 **Errors**: none apart from the failures above.
+
+## 2026-12-25 00:56 (Singapore): Step 4, the experiment runs
+
+**Commit**: `53c3973`. **GitHub Actions run**: https://github.com/JeremiahYao/AI-reserach/actions/runs/51606811242, attempt 1.
+
+**Runs**: 60 planned, 60 finished, 0 missing or failed. The results are in `results/results.csv`.
+
+| Condition | Seed | People limit | Ban | Status | Rounds | Started (Singapore) | Minutes | Cores | Node | Fingerprint | Error |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | 1 | 0 | no | finished | 150 of 150 | 2026-12-24 22:41 | 36.2 | 4 | v22.24.0 | ab79dfee7b842c2e |  |
+| B | 1 | 8 | no | finished | 150 of 150 | 2026-12-24 22:41 | 34.2 | 4 | v22.24.0 | bd152ef63a2d05fd |  |
+| C | 1 | 16 | no | finished | 150 of 150 | 2026-12-24 22:41 | 25.9 | 4 | v22.24.0 | 5a384f68ac6a2d7d |  |
+| D | 1 | 32 | no | finished | 150 of 150 | 2026-12-24 22:41 | 27.5 | 4 | v22.24.0 | 55c6143c8528de9c |  |
+| E | 1 | none | no | finished | 150 of 150 | 2026-12-24 22:41 | 49.1 | 4 | v22.24.0 | 8aa6ef40720f0818 |  |
+| F | 1 | 0 | yes | finished | 150 of 150 | 2026-12-24 22:41 | 28.5 | 4 | v22.24.0 | 736c5adb3f6c194d |  |
+| A | 2 | 0 | no | finished | 150 of 150 | 2026-12-24 22:41 | 28.4 | 4 | v22.24.0 | 40de55913dbc557b |  |
+| B | 2 | 8 | no | finished | 150 of 150 | 2026-12-24 22:41 | 25.1 | 4 | v22.24.0 | 39957afd84e0f299 |  |
+| C | 2 | 16 | no | finished | 150 of 150 | 2026-12-24 22:41 | 24.3 | 4 | v22.24.0 | 21b449858b5f8654 |  |
+| D | 2 | 32 | no | finished | 150 of 150 | 2026-12-24 22:41 | 26 | 4 | v22.24.0 | a64e0013ccc9e035 |  |
+| E | 2 | none | no | finished | 150 of 150 | 2026-12-24 22:41 | 40.2 | 4 | v22.24.0 | 1939a4f63fc258a7 |  |
+| F | 2 | 0 | yes | finished | 150 of 150 | 2026-12-24 22:41 | 44.6 | 4 | v22.24.0 | a71907f11400dabb |  |
+| A | 3 | 0 | no | finished | 150 of 150 | 2026-12-24 22:41 | 49.7 | 4 | v22.24.0 | 72b18c6818e321dd |  |
+| B | 3 | 8 | no | finished | 150 of 150 | 2026-12-24 22:41 | 34.5 | 4 | v22.24.0 | 54ed7cd53e0dac7c |  |
+| C | 3 | 16 | no | finished | 150 of 150 | 2026-12-24 22:41 | 39.9 | 4 | v22.24.0 | f9c9d0c1eb04c5d5 |  |
+| D | 3 | 32 | no | finished | 150 of 150 | 2026-12-24 22:41 | 26.7 | 4 | v22.24.0 | d4c4440805ca6ecc |  |
+| E | 3 | none | no | finished | 150 of 150 | 2026-12-24 22:41 | 40.4 | 4 | v22.24.0 | 9af123a53836689e |  |
+| F | 3 | 0 | yes | finished | 150 of 150 | 2026-12-24 22:41 | 31.6 | 4 | v22.24.0 | 33dcbe83d9c0f30c |  |
+| A | 4 | 0 | no | finished | 150 of 150 | 2026-12-24 22:41 | 37.4 | 4 | v22.24.0 | 3e8107b4c97abbd7 |  |
+| B | 4 | 8 | no | finished | 150 of 150 | 2026-12-24 22:41 | 47.4 | 4 | v22.24.0 | a1fd936d6fe443f4 |  |
+| C | 4 | 16 | no | finished | 150 of 150 | 2026-12-24 23:05 | 35.8 | 4 | v22.24.0 | 0231f0b666bb8247 |  |
+| D | 4 | 32 | no | finished | 150 of 150 | 2026-12-24 23:06 | 49 | 4 | v22.24.0 | 0a2fd839cc56c4ab |  |
+| E | 4 | none | no | finished | 150 of 150 | 2026-12-24 23:07 | 48 | 4 | v22.24.0 | 8051b9f1d2225885 |  |
+| F | 4 | 0 | yes | finished | 150 of 150 | 2026-12-24 23:07 | 32.8 | 4 | v22.24.0 | b2797e73fe0b6d92 |  |
+| A | 5 | 0 | no | finished | 150 of 150 | 2026-12-24 23:08 | 30.5 | 4 | v22.24.0 | 2e4d6ece90842e44 |  |
+| B | 5 | 8 | no | finished | 150 of 150 | 2026-12-24 23:08 | 34.8 | 4 | v22.24.0 | 89e4d612b4bdca06 |  |
+| C | 5 | 16 | no | finished | 150 of 150 | 2026-12-24 23:09 | 44.8 | 4 | v22.24.0 | 84431e0aee0593bb |  |
+| D | 5 | 32 | no | finished | 150 of 150 | 2026-12-24 23:09 | 24.7 | 4 | v22.24.0 | c43befee921c6d01 |  |
+| E | 5 | none | no | finished | 150 of 150 | 2026-12-24 23:12 | 35.5 | 4 | v22.24.0 | 5080026c54bb7b8b |  |
+| F | 5 | 0 | yes | finished | 150 of 150 | 2026-12-24 23:15 | 24.4 | 4 | v22.24.0 | 1bace28fa9788a30 |  |
+| A | 6 | 0 | no | finished | 150 of 150 | 2026-12-24 23:15 | 32 | 4 | v22.24.0 | 6783d1cbe70ef3bf |  |
+| B | 6 | 8 | no | finished | 150 of 150 | 2026-12-24 23:17 | 35.9 | 4 | v22.24.0 | 1d75d93bb0a1b687 |  |
+| C | 6 | 16 | no | finished | 150 of 150 | 2026-12-24 23:18 | 24.8 | 4 | v22.24.0 | 520eeeee514dff21 |  |
+| D | 6 | 32 | no | finished | 150 of 150 | 2026-12-24 23:21 | 46.6 | 4 | v22.24.0 | cff5002e630c9d43 |  |
+| E | 6 | none | no | finished | 150 of 150 | 2026-12-24 23:21 | 44 | 4 | v22.24.0 | fa519f4f44474e6d |  |
+| F | 6 | 0 | yes | finished | 150 of 150 | 2026-12-24 23:21 | 27.6 | 4 | v22.24.0 | 23fdc518488c65b0 |  |
+| A | 7 | 0 | no | finished | 150 of 150 | 2026-12-24 23:25 | 32.7 | 4 | v22.24.0 | 6798c6635a567dbe |  |
+| B | 7 | 8 | no | finished | 150 of 150 | 2026-12-24 23:28 | 46.3 | 4 | v22.24.0 | e26598239613ecb2 |  |
+| C | 7 | 16 | no | finished | 150 of 150 | 2026-12-24 23:30 | 42 | 4 | v22.24.0 | 1e5dcf3090b0b2da |  |
+| D | 7 | 32 | no | finished | 150 of 150 | 2026-12-24 23:30 | 34.8 | 4 | v22.24.0 | c9339c6ae9017ad9 |  |
+| E | 7 | none | no | finished | 150 of 150 | 2026-12-24 23:34 | 39.4 | 4 | v22.24.0 | 651cc10d3655925c |  |
+| F | 7 | 0 | yes | finished | 150 of 150 | 2026-12-24 23:38 | 27.8 | 4 | v22.24.0 | 225ea69ec585fac2 |  |
+| A | 8 | 0 | no | finished | 150 of 150 | 2026-12-24 23:40 | 27.9 | 4 | v22.24.0 | 5a18933d62238403 |  |
+| B | 8 | 8 | no | finished | 150 of 150 | 2026-12-24 23:40 | 45.2 | 4 | v22.24.0 | c8bb357ab8291a8b |  |
+| C | 8 | 16 | no | finished | 150 of 150 | 2026-12-24 23:41 | 48.4 | 4 | v22.24.0 | ad496c2a3cb625aa |  |
+| D | 8 | 32 | no | finished | 150 of 150 | 2026-12-24 23:43 | 47.8 | 4 | v22.24.0 | 0642ee3d556a9644 |  |
+| E | 8 | none | no | finished | 150 of 150 | 2026-12-24 23:43 | 39.5 | 4 | v22.24.0 | d9aba8eb3a6115e6 |  |
+| F | 8 | 0 | yes | finished | 150 of 150 | 2026-12-24 23:48 | 42 | 4 | v22.24.0 | 0599c6c5085c2570 |  |
+| A | 9 | 0 | no | finished | 150 of 150 | 2026-12-24 23:48 | 18.8 | 4 | v22.24.0 | 35e84f09920c4d1d |  |
+| B | 9 | 8 | no | finished | 150 of 150 | 2026-12-24 23:49 | 30.9 | 4 | v22.24.0 | b3c758b18b8ef3b3 |  |
+| C | 9 | 16 | no | finished | 150 of 150 | 2026-12-24 23:53 | 37.2 | 4 | v22.24.0 | 7155cb5cd31ecc2c |  |
+| D | 9 | 32 | no | finished | 150 of 150 | 2026-12-24 23:54 | 36.2 | 4 | v22.24.0 | b56ac1846e5bd2e6 |  |
+| E | 9 | none | no | finished | 150 of 150 | 2026-12-24 23:55 | 34.3 | 4 | v22.24.0 | fbdc9e0c18c2cb5c |  |
+| F | 9 | 0 | yes | finished | 150 of 150 | 2026-12-24 23:55 | 44.8 | 4 | v22.24.0 | 603a1bf1cb8b3c3b |  |
+| A | 10 | 0 | no | finished | 150 of 150 | 2026-12-24 23:58 | 21.6 | 4 | v22.24.0 | ca2d0236e9dbd61d |  |
+| B | 10 | 8 | no | finished | 150 of 150 | 2026-12-25 00:05 | 39.5 | 4 | v22.24.0 | 961f36f33e075f37 |  |
+| C | 10 | 16 | no | finished | 150 of 150 | 2026-12-25 00:06 | 26.2 | 4 | v22.24.0 | 5881229480f3ffc4 |  |
+| D | 10 | 32 | no | finished | 150 of 150 | 2026-12-25 00:06 | 49.4 | 4 | v22.24.0 | 2df0e402c4a71b6f |  |
+| E | 10 | none | no | finished | 150 of 150 | 2026-12-25 00:07 | 26.8 | 4 | v22.24.0 | 5d4416353b94201f |  |
+| F | 10 | 0 | yes | finished | 150 of 150 | 2026-12-25 00:08 | 32.9 | 4 | v22.24.0 | 9a90798976105867 |  |
+
+**Missing or failed runs**
+
+None.
