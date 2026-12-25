@@ -356,3 +356,38 @@ Findings 1, 5 and 6 come from `checks/step5-extra.js`. It is not part of the exp
 **Tests**: not run again, because only `RESULTS.md`, `AI_USE.md` and this log changed.
 
 **Errors**: none.
+
+## 2026-12-25 11:03 (Singapore): Step 6 extras, base pictures, tougher checks and README
+
+**Commit**: `55fd9b2`, branch `claude/step-6-extras`, made from `claude/step-6-results` (`9ad4d85`). Not merged. Pull request 6 was not changed.
+
+**What changed**
+- `charts/bases.js` and two pictures: AI 1's final base in A to F, and AI 1's best base in A at rounds 0, 2, 8, 32, 128 and 150.
+- `checks/step6-tougher.js` and its output.
+- New sections in `RESULTS.md`, a new `README.md`, and a section in `AI_USE.md`.
+
+**Settings and seeds**: the 60 saved runs, conditions A to F, seeds 1 to 10. Nothing was trained or rerun, and no result was changed.
+
+**Choice of base pictures**
+- Seed 8: sum of distances from the six condition averages 12.3. The others were between 16.7 and 52.0. Squared distances also give seed 8.
+- Market town: 58.2. River crossing was 58.8 and Twin ridges 67.1.
+
+**Tougher checks** (chosen after seeing the results, final bases at round 150). Average difference, 95% confidence interval, and seeds where the first is higher.
+
+| Check | A minus E | D minus B | A minus F | D minus E |
+|---|---|---|---|---|
+| Main measure (all maps, one tile, rounds 130 to 150) | 65.8 (61.0 to 70.6), 10 of 10 | -41.1 (-50.7 to -31.6), 0 of 10 | 72.9 (68.7 to 77.1), 10 of 10 | 5.1 (-1.4 to 11.7), 6 of 10 |
+| River crossing only, one tile | 72.3 (66.3 to 78.3), 10 of 10 | -39.4 (-57.2 to -21.6), 0 of 10 | 90.8 (88.7 to 92.9), 10 of 10 | 2.8 (-7.1 to 12.8), 7 of 10 |
+| Twin ridges only, one tile | 70.8 (64.0 to 77.6), 10 of 10 | -39.7 (-56.5 to -23.0), 1 of 10 | 75.6 (66.2 to 85.1), 10 of 10 | 9.4 (1.0 to 17.8), 8 of 10 |
+| Market town only, one tile | 56.1 (48.2 to 64.1), 10 of 10 | -53.3 (-60.5 to -46.1), 0 of 10 | 52.6 (46.2 to 58.9), 10 of 10 | 2.9 (-7.9 to 13.7), 6 of 10 |
+| Final bases, one tile | 66.4 (61.5 to 71.4), 10 of 10 | -44.1 (-54.1 to -34.2), 0 of 10 | 73.0 (68.2 to 77.8), 10 of 10 | 5.1 (-0.9 to 11.0), 8 of 10 |
+| Final bases, sharing an edge | 41.8 (36.3 to 47.4), 10 of 10 | -41.7 (-50.4 to -33.0), 0 of 10 | 45.5 (39.1 to 51.8), 10 of 10 | 5.9 (1.6 to 10.3), 8 of 10 |
+| Final bases, within 2 tiles | 39.6 (34.1 to 45.1), 10 of 10 | -28.9 (-35.4 to -22.5), 0 of 10 | 42.4 (37.8 to 47.1), 10 of 10 | 1.7 (-5.8 to 9.2), 4 of 10 |
+
+- By the rules in `PLAN.md`, predictions 1 and 3 passed and prediction 2 failed in every row.
+- Hiding minus chance in F: -20.9 on River crossing, 1.0 on Twin ridges, 11.7 on Market town.
+- Sharing an edge: A 43.8, B 49.6.
+
+**Tests**: 24 passed, 0 failed (`build`, `battles`, `beside`, `limit` and `fairness`). The 7 in `training.test.js` and `experiment.test.js` were not run, because those files train small networks and no new training was allowed. No code they test was changed.
+
+**Errors**: none.

@@ -121,3 +121,19 @@ Claude wrote the original game from my ideas, I ran the pilot.
 
 **Claude decided, and the student approved**
 - The design of the charts, showing the student's predictions on two of them, and the list of surprises and limits.
+
+## Step 6 extras: base pictures, tougher checks and README
+
+**Claude suggested in a separate chat, and the student approved**
+- Pictures of AI 1's final bases in A to F for the same seed and map, choosing the seed closest to the averages, and one base from A over training.
+- The tougher checks: each map separately, two other meanings of "beside", and 95% confidence intervals, all labelled as chosen after seeing the results.
+- A README of under one page, and what it should cover.
+
+**Claude wrote**
+- `charts/bases.js`, `checks/step6-tougher.js`, the two pictures, the new sections of `RESULTS.md` and `README.md`.
+
+**Claude decided, for the student to confirm**
+- "Closest overall" means the smallest sum of the six distances from the averages.
+- The rule for choosing the map, and which rounds of training to show.
+- "Within 2 tiles" includes diagonals.
+- The wording of `README.md`, which speaks as the student.
