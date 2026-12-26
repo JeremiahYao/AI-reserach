@@ -1,0 +1,45 @@
+# Repeats three finished runs (seed 1 in A, E and F) to check that anyone can get exactly the same result.
+# NOT PART OF THE EXPERIMENT: nothing here goes into results/. It starts when a branch called repeat/... is pushed.
+name: Repeat runs
+on:
+  push:
+    branches: ['repeat/**']
+permissions:
+  contents: read
+jobs:
+  repeat:
+    name: REPEAT-${{ matrix.condition }}-seed1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { condition: A, limit: '0', ban: '0' }
+          - { condition: E, limit: 'none', ban: '0' }
+          - { condition: F, limit: '0', ban: '1' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.24.0
+      - name: Train
+        env:
+          LIMIT: ${{ matrix.limit }}
+          BAN: ${{ matrix.ban }}
+        run: exec node run.js --seed 1 --limit "$LIMIT" --ban "$BAN" --rounds 150 --hours 5.25 --out out/run.json
+      - name: Compare the fingerprint with RUNLOG.md
+        env:
+          CONDITION: ${{ matrix.condition }}
+        run: |
+          got=$(node -p 'require("./out/run.record.json").fingerprint')
+          want=$(grep -E "^\| $CONDITION \| 1 \| .* finished \| 150 of 150 " RUNLOG.md | awk -F'|' '{gsub(/ /, "", $12); print $12}')
+          echo "Condition $CONDITION, seed 1: RUNLOG.md says $want, this repeat gave $got"
+          test -n "$want" && test "$got" = "$want"
+      - name: Save what exists
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: REPEAT-${{ matrix.condition }}-seed1
+          path: out/
+          retention-days: 90
