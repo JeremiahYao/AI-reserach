@@ -138,3 +138,22 @@ Claude wrote the original game from my ideas, I ran the pilot.
 - The rule for choosing the map, and which rounds of training to show.
 - "Within 2 tiles" includes diagonals.
 - The wording of `README.md`, which speaks as the student.
+
+## Step 6 review checks
+
+The student asked ChatGPT to review the report. After that, Claude suggested these checks in a separate chat.
+
+**Claude suggested in a separate chat, and the student approved**
+- To use AI 2's bases as a comparison group.
+- To test that banning AI 2 can't change AI 1's bases, and to correct that limit in `RESULTS.md`.
+- Paired permutation tests for the three predictions, and for the differences between maps in F.
+- To repeat the full runs for seed 1 in A, E and F as a check of repeatability only.
+
+**Claude wrote**
+- `checks/step6-review.js`, `test/contests.test.js`, `.github/workflows/repeat-runs.yml` and the new sections of `RESULTS.md`.
+
+**Claude decided, for the student to confirm**
+- To add E and "F minus E" to the test of maps, because some of the difference between maps is there without a ban.
+- To add D minus E to the permutation tests.
+- The settings of the test copy: seed 12345, people limit 0, 6 rounds.
+- To run the three repeats on GitHub Actions, with a workflow that starts on branches called `repeat/...`.
