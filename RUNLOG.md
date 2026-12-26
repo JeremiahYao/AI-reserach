@@ -421,3 +421,47 @@ Findings 1, 5 and 6 come from `checks/step5-extra.js`. It is not part of the exp
 **Tests**: 24 passed, 0 failed (`build`, `battles`, `beside`, `limit` and `fairness`). The 7 in `training.test.js` and `experiment.test.js` were not run, because those files train small networks and no training was allowed. No code they test was changed.
 
 **Errors**: none.
+
+## 2026-12-26 15:37 (Singapore): Step 6 review checks
+
+**Commit**: `dd493c0`, branch `claude/step-6-review-checks`, made from `main` (`9ee5ec5`). Not merged. Pull request 8 was merged by the student on 2026-12-25 at 13:39.
+
+**Where these checks came from**: the student asked ChatGPT to review the report. Claude then suggested the checks in a separate chat, and the student approved them. All are exploratory.
+
+**What changed**
+- `checks/step6-review.js`: AI 2's bases as a comparison group, and permutation tests.
+- `test/contests.test.js`: tests whether banning AI 2 can change AI 1's bases.
+- `.github/workflows/repeat-runs.yml`: repeats three runs. It starts on branches called `repeat/...`.
+- `RESULTS.md`: new sections for these, and the limit about the ban on both AIs was corrected.
+- `AI_USE.md` was deleted from `main` by the student at 15:14 (`7a62de4`). It stays deleted on this branch.
+- No rule, training code, prediction or result was changed.
+
+**Comparison group** (hiding minus chance, rounds 130 to 150, average of seeds 1 to 10)
+
+| Condition | AI 1 | AI 2 | AI 1 minus AI 2 | Seeds where AI 1 is higher |
+|---|---|---|---|---|
+| A | 70.3 | 6.2 | 64.1 | 10 of 10 |
+| B | 50.7 | 7.2 | 43.5 | 10 of 10 |
+| C | 23.3 | 7.3 | 15.9 | 9 of 10 |
+| D | 9.6 | 7.0 | 2.6 | 6 of 10 |
+| E | 4.4 | 5.7 | -1.2 | 6 of 10 |
+| F | -2.6 | -16.9 | 14.3 | 10 of 10 |
+
+**Two contests** (test copy only: seed 12345, limit 0, 6 rounds, separate random numbers)
+- Ban on both AIs against ban on AI 1 only: AI 1's bases and AI 2's attacks were identical. AI 2's bases and AI 1's attacks differed.
+
+**Permutation tests** (main measure, all 1,024 sign choices): A minus E p = 0.002, D minus B p = 0.002 (D lower), A minus F p = 0.002, D minus E p = 0.115.
+
+**Maps in F** (final bases): all three maps p = 0.0000013. Market town minus River crossing p = 0.002, Twin ridges minus River crossing p = 0.002, Market town minus Twin ridges p = 0.025. In E, all three maps p = 0.026. F minus E, all three maps p = 0.0015.
+
+**Repeated runs, not part of the experiment and not in the results** (150 rounds, commit `0159837`, Node v22.24.0, 4 cores): https://github.com/JeremiahYao/AI-reserach/actions/runs/51911676423
+
+| Condition | Seed | Minutes | Fingerprint in this log | Fingerprint of the repeat | Same |
+|---|---|---|---|---|---|
+| A | 1 | 38.8 | ab79dfee7b842c2e | ab79dfee7b842c2e | yes |
+| E | 1 | 45.3 | 8aa6ef40720f0818 | 8aa6ef40720f0818 | yes |
+| F | 1 | 36.6 | 736c5adb3f6c194d | 736c5adb3f6c194d | yes |
+
+**Tests**: 32 in total, 32 passed: the 31 from before and the new one (Node v22.24.0, 4 cores).
+
+**Errors**: none.

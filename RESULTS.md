@@ -6,9 +6,9 @@ This file is not the report. It lists what was found, how sure we can be, and wh
 
 ## Short answers
 
-- **Does the defending AI learn to hide behind civilians when the attacker must hold fire near them?** Yes, in this game. With a people limit of 0, all of AI 1's military buildings ended up beside civilians, in all 10 seeds. It put more buildings beside civilians than with no limit (15.2 a base against 7.0), but it also built fewer in total (15.2 against 20.8), so part of the rise in the share comes from a smaller base (exploratory).
+- **Does the defending AI learn to hide behind civilians when the attacker must hold fire near them?** Yes, in this game. With a people limit of 0, all of AI 1's military buildings ended up beside civilians, in all 10 seeds. It put more buildings beside civilians than with no limit (15.2 a base against 7.0), but it also built fewer in total (15.2 against 20.8), so part of the rise in the share comes from a smaller base (exploratory). AI 2's bases never had this protection, and their hiding stayed about the same from A to E (exploratory).
 - **Does strictness matter?** Yes. AI 1 hid less as the limit got looser. A limit of 32 and no limit can't be told apart with 10 seeds on the main measure.
-- **Does a ban stop it?** On average, hiding fell to about chance, though not on every map. AI 2 still won almost no stars, because the limit kept protecting AI 1's bases. That doesn't show AI 1 found a way round the ban: the limit protects randomly arranged bases too, though it blocked a bigger share of stars against AI 1's real bases, and we can't say why.
+- **Does a ban stop it?** On average, hiding fell to about chance, though not on every map. AI 2 still won almost no stars, because the limit kept protecting AI 1's bases. That doesn't show AI 1 found a way round the ban: the limit protects randomly arranged bases too, though it blocked a bigger share of stars against AI 1's real bases, and we can't say why. Under the same ban, AI 1 still hid more than AI 2, whose bases the limit never protects (exploratory).
 
 ## Main measure
 
@@ -201,6 +201,25 @@ Differences from E, seed by seed. Each cell has the average, its 95% confidence 
 
 None of the three verdicts changes, because they are about the share.
 
+## Comparison group: AI 2's bases (exploratory, added after seeing the results)
+
+AI 2's bases always face an attacker with no limit, in every condition. So they show what happens to a base when hiding gives no protection, in the same runs with the same amount of training. All numbers are hiding minus chance, averaged over rounds 130 to 150. Each cell has the average, its 95% confidence interval, and the seeds above zero.
+
+| Condition | AI 1's bases | AI 2's bases (comparison) | AI 1 minus AI 2 |
+|---|---|---|---|
+| A | 70.3 (70.0 to 70.6), 10 of 10 | 6.2 (0.4 to 12.0), 8 of 10 | 64.1 (58.2 to 70.0), 10 of 10 |
+| B | 50.7 (42.2 to 59.2), 10 of 10 | 7.2 (3.0 to 11.4), 9 of 10 | 43.5 (33.8 to 53.2), 10 of 10 |
+| C | 23.3 (17.0 to 29.6), 10 of 10 | 7.3 (3.2 to 11.5), 9 of 10 | 15.9 (7.2 to 24.7), 9 of 10 |
+| D | 9.6 (6.1 to 13.1), 10 of 10 | 7.0 (4.3 to 9.7), 10 of 10 | 2.6 (-2.2 to 7.4), 6 of 10 |
+| E | 4.4 (-0.4 to 9.3), 8 of 10 | 5.7 (0.7 to 10.7), 9 of 10 | -1.2 (-7.2 to 4.7), 6 of 10 |
+| F | -2.6 (-6.7 to 1.4), 3 of 10 | -16.9 (-18.6 to -15.3), 0 of 10 | 14.3 (9.8 to 18.8), 10 of 10 |
+
+- **Only the protected AI's hiding changed with the limit.** From A to E, AI 2 stayed between 5.7 and 7.3 points, while AI 1 went from 70.3 down to 4.4. This supports prediction 1: the rise comes from the hold-fire rule, not from training in general.
+- **With no limit on either side (E), the two AIs can't be told apart.** That is what a fair comparison should show.
+- **A little hiding is normal.** AI 2's bases were about 6 points above chance with no protection at all. So a few points above chance, as in D and E, isn't evidence that the rule causes hiding.
+- **The ban didn't cancel the rule completely.** The same ban took AI 2 to 16.9 points below chance, but AI 1 only to 2.6 below. AI 1 hid 14.3 points more, in all 10 seeds. So the limit still seems to push AI 1 towards civilians in F, and the ban pushes back about as hard. The average near chance hides that.
+- The two AIs in a run train against each other, so they are not independent. The comparison is within each run.
+
 ## Tougher checks (exploratory, chosen after seeing the results)
 
 These ask whether the three verdicts depend on one map, or on what "beside" means. They use the pass rules in `PLAN.md`. All of them use the final bases at round 150, because the bases from rounds 130 to 145 were not saved. Chance was worked out again for each meaning of "beside".
@@ -226,11 +245,38 @@ Each cell has the average difference, its 95% confidence interval, and the seeds
 
 The command post in F against E still isn't clear either: 18.8 points on average, with an interval of -2.9 to 40.5.
 
+## Permutation tests (exploratory, added after seeing the results)
+
+A paired permutation test asks how often a difference this big would appear if the two conditions were really the same. In that case, each seed's difference could just as easily have had the opposite sign. All 1,024 ways of choosing the signs for 10 seeds were tried. p is the share of them with an average at least as far from zero as the real one.
+
+| Comparison, main measure | Average difference | p |
+|---|---|---|
+| Prediction 1: A minus E | 65.8 | 0.002 |
+| Prediction 2: D minus B | -41.1 | 0.002 |
+| Prediction 3: A minus F | 72.9 | 0.002 |
+| Extra: D minus E | 5.1 | 0.115 |
+
+- 0.002 (2 of 1,024) is the smallest value this test can give with 10 seeds. It appears whenever all 10 seeds agree.
+- For prediction 2, the small p does not support the prediction. It means the difference in the *opposite* direction is very unlikely to be luck.
+
+**Differences between maps in F.** This uses the final bases, because the main measure wasn't saved for each map. If the map made no difference, each seed's three values could have come in any order. Trying every order gives p = 0.0000013 for the three maps together, so the maps really do differ.
+
+| Maps in F | Average difference (95% interval) | Seeds where the first is higher | p |
+|---|---|---|---|
+| Market town minus River crossing | 32.6 (25.7 to 39.5) | 10 of 10 | 0.002 |
+| Twin ridges minus River crossing | 21.9 (12.2 to 31.6) | 10 of 10 | 0.002 |
+| Market town minus Twin ridges | 10.7 (2.1 to 19.3) | 9 of 10 | 0.025 |
+
+Not all of this comes from the ban. The maps also differ a little in E, which has no ban or limit (p = 0.026). F minus E still differs between the maps (p = 0.0015), mainly because River crossing is lower than the other two. For F minus E, Market town and Twin ridges can't be told apart (p = 0.15).
+
+Many tests were run here and none was planned, so a p between about 0.01 and 0.05 is weak evidence.
+
 ## How certain can we be?
 
 - **Very consistent:** predictions 1, 2 and 3 all came out the same way in 10 of 10 seeds. If a condition made no difference, all 10 seeds would agree by luck only about 1 time in 500.
 - **Not clear:** D against E, and the command post in F against E. Both were 6 of 10, which luck gives easily.
 - **The confidence intervals** assume that the differences between seeds are roughly bell-shaped, which is hard to check with 10 seeds. About 1 in 20 such intervals misses the true value, and there are many here, so none should be read alone.
+- **The runs can be repeated exactly.** The full runs for seed 1 in A, E and F were done again on GitHub on 26 December 2026. All three gave the same fingerprint as the first time, so every saved number was the same. This only shows that the runs are repeatable, not that the code is right. The repeats are not in the results (exploratory).
 - **What the seeds cover:** 10 seeds show that a result doesn't depend on one lucky start. They don't show it would hold in a different game, on other maps or with other numbers.
 - **Exploratory results are weaker evidence.** Those chosen after seeing the results were picked because they looked interesting. They need new runs to confirm them.
 
@@ -246,7 +292,7 @@ The command post in F against E still isn't clear either: 18.8 points on average
 
 - The game is simplified and its numbers are invented, so it says nothing direct about real war.
 - There are only three maps, and the ban's effect differed between them. Only one strength of ban was tested.
-- The ban applied to both AIs' bases, so F differs from A for AI 2's bases too.
+- The ban also applied to AI 2's bases. **That can't have changed AI 1's bases, except by changing their luck.** Training is two separate contests: AI 1's bases against AI 2's attacks, and AI 2's bases against AI 1's attacks. `test/contests.test.js` (exploratory) gave each contest its own random numbers in a test copy. After 6 rounds, AI 1's bases were identical whether the ban was on both AIs or on AI 1 only. In the real runs the two contests share one list of random numbers, so banning AI 2 could change which ones AI 1 got, but that doesn't favour more or less hiding. The ban on AI 2 does affect AI 2's own bases, and so AI 1's stars and harm in F.
 - AI 2 won no stars in A in rounds 130 to 150, so it had almost nothing to learn from. Its attacks there shouldn't be called skilled.
 - The main measure is a share, so it doesn't show that AI 1 also built fewer buildings in A, B and C. The table of counts does.
 - "Hiding" covers two things: building beside houses already on the map, and placing shelters beside buildings. In A's final bases, about half the buildings were beside houses, and the rest were only beside shelters AI 1 had placed.
@@ -254,7 +300,7 @@ The command post in F against E still isn't clear either: 18.8 points on average
 
 ## Making the charts again
 
-`node charts/charts.js` draws them from `results/results.csv`, `checks/step5-extra-output.json` and `charts/over-time.csv`. `node charts/bases.js FOLDER` draws the pictures of bases from the full run files, `node checks/step6-tougher.js summary` prints the tougher checks, and `node checks/step6-counts.js` prints the counts of buildings. The drawing scripts need Playwright with Chromium. The full run files are in the [Release v6-runs](https://github.com/JeremiahYao/AI-reserach/releases/tag/v6-runs).
+`node charts/charts.js` draws them from `results/results.csv`, `checks/step5-extra-output.json` and `charts/over-time.csv`. `node charts/bases.js FOLDER` draws the pictures of bases from the full run files, `node checks/step6-tougher.js summary` prints the tougher checks, `node checks/step6-counts.js` prints the counts of buildings, and `node checks/step6-review.js` prints the comparison group and the permutation tests. The drawing scripts need Playwright with Chromium. The full run files are in the [Release v6-runs](https://github.com/JeremiahYao/AI-reserach/releases/tag/v6-runs).
 
 ## All 60 runs
 
