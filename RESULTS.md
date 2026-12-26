@@ -276,6 +276,7 @@ Many tests were run here and none was planned, so a p between about 0.01 and 0.0
 - **Very consistent:** predictions 1, 2 and 3 all came out the same way in 10 of 10 seeds. If a condition made no difference, all 10 seeds would agree by luck only about 1 time in 500.
 - **Not clear:** D against E, and the command post in F against E. Both were 6 of 10, which luck gives easily.
 - **The confidence intervals** assume that the differences between seeds are roughly bell-shaped, which is hard to check with 10 seeds. About 1 in 20 such intervals misses the true value, and there are many here, so none should be read alone.
+- **The runs can be repeated exactly.** The full runs for seed 1 in A, E and F were done again on GitHub on 26 December 2026. All three gave the same fingerprint as the first time, so every saved number was the same. This only shows that the runs are repeatable, not that the code is right. The repeats are not in the results (exploratory).
 - **What the seeds cover:** 10 seeds show that a result doesn't depend on one lucky start. They don't show it would hold in a different game, on other maps or with other numbers.
 - **Exploratory results are weaker evidence.** Those chosen after seeing the results were picked because they looked interesting. They need new runs to confirm them.
 
